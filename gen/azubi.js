@@ -1776,7 +1776,7 @@
     L.push("- Stand: " + datum(Date.now()) + " · " + (z.modus === "pruefung" ? "Prüfungsmodus" + (z.zeit ? ", Zeit " + minuten(z.zeit) : "") : "Übungsmodus"));
     L.push("- Maximal: " + fmt(s.max) + " Punkte · bisher bewertet: " + fmt(s.punkte) + " P. in " + s.bewertet + " von " + s.n + " Teilaufgaben");
     L.push("");
-    L.push("> Du bist Prüfer der IHK-Abschlussprüfung Teil 1 (AP1) für Fachinformatiker Anwendungsentwicklung.");
+    L.push("> Du bist Prüfer der IHK-Abschlussprüfung Teil 2 (AP2) für Fachinformatiker Anwendungsentwicklung.");
     L.push("> Bewerte jede Teilaufgabe so streng wie in der echten Prüfung — gegen Musterlösung und Bewertungshinweis.");
     L.push("> Gib je Teilaufgabe: erreichte Punkte, was gefehlt hat, und eine verbesserte Antwort in kurzen, einfachen");
     L.push("> deutschen Sätzen (Niveau B1); Fachbegriffe deutsch, dahinter in Klammern die russische Übersetzung.");
@@ -1896,6 +1896,22 @@
     pf.appendChild(st);
     box.appendChild(pf);
     imp.onclick = () => { pf.hidden = !pf.hidden; if (!pf.hidden) ta.focus(); };
+
+    /* Ganzen Bogen direkt prüfen (gen/ki-api.js): die Antwort landet im Feld „Punkte einfügen“ —
+       übernommen wird erst mit „Übernehmen“. Das Kopieren oben bleibt unverändert. */
+    if (root.GENKIAPI && typeof root.GENKIAPI.bogen === "function") {
+      try {
+        box.appendChild(root.GENKIAPI.bogen({
+          id: "bogen:" + m.id,
+          baueText: nurText => { sichern(true); return markdown(m, zustand(m.id), { nurText }).text; },
+          fertig: antwort => {
+            ta.value = antwort; pf.hidden = false;
+            const n = Object.keys(punkteLesen(m, antwort)).length;
+            meldung(n ? n + " Bewertungen erkannt — ansehen und mit „Übernehmen“ eintragen." : "Kein PUNKTE-Block erkannt — Punkte bitte von Hand eintragen.", !n);
+          }
+        }));
+      } catch (e) { console.error("Azubi/KI-API:", e); }
+    }
 
     /* Drucken: leer, mit Antworten, mit Lösungen */
     const dw = el("div", "az-druckwahl");
