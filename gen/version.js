@@ -83,6 +83,12 @@ window.GENVERSION = (function () {
     }
     box.innerHTML = "";
 
+    /* APK: die Fassung steht im Paket, ein Update kommt als neue APK-Datei. */
+    if (window.GENAPK && window.GENAPK.aktiv) {
+      box.appendChild(el("span", "ver-txt", "APK · Fassung " + (window.GENAPK.fassung || "?") + " · Update: neue APK-Datei installieren"));
+      return;
+    }
+
     if (swVersion === null) swVersion = await fragen();
 
     const txt = el("span", "ver-txt");

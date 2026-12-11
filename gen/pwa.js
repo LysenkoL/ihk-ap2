@@ -14,7 +14,9 @@ window.GENPWA = (function () {
   const $ = id => document.getElementById(id);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
-  const moeglich = "serviceWorker" in navigator && /^https?:$/.test(location.protocol);
+  /* In der APK liegen alle Dateien im Paket: kein Service Worker, kein „App installieren“. */
+  const inApk = !!(window.GENAPK && window.GENAPK.aktiv);
+  const moeglich = !inApk && "serviceWorker" in navigator && /^https?:$/.test(location.protocol);
   const installiert = () =>
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const istIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
