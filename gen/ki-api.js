@@ -39,9 +39,9 @@
      fallback: bei Opus und Sonnet springt nach einer Ablehnung durch den Sicherheitsfilter serverseitig
      ein anderes Modell ein; Haiku 5.5 kennt das nicht. */
   const MODELLE = [
-    { id: "claude-opus-5-5", name: "Opus 5.5", text: "точнее всех, ≈ 0,05 $ за ответ", ein: 4, aus: 20, fallback: true },
-    { id: "claude-sonnet-5-5", name: "Sonnet 5.5", text: "быстрее, ≈ 0,03 $ за ответ", ein: 2, aus: 10, fallback: true },
-    { id: "claude-haiku-5-5", name: "Haiku 5.5", text: "самая дешёвая, меньше 0,01 $", ein: 0.1, aus: 0.5, fallback: false }
+    { id: "claude-opus-5-5", name: "Opus 5.5", text: "≈ 0,05 $, точнее всех", ein: 4, aus: 20, fallback: true },
+    { id: "claude-sonnet-5-5", name: "Sonnet 5.5", text: "≈ 0,03 $, быстрее", ein: 2, aus: 10, fallback: true },
+    { id: "claude-haiku-5-5", name: "Haiku 5.5", text: "< 0,01 $, проще", ein: 0.1, aus: 0.5, fallback: false }
   ];
 
   const SYSTEM = [
@@ -367,7 +367,7 @@
       l1.appendChild(inp);
       const l2 = el("label", "ki-l", "Модель");
       const sel = el("select", "ki-sel");
-      MODELLE.forEach(m => { const o = el("option", null, m.name + " — " + m.text); o.value = m.id; sel.appendChild(o); });
+      MODELLE.forEach(m => { const o = el("option", null, m.name + " · " + m.text); o.value = m.id; sel.appendChild(o); });
       sel.value = e.modell;
       l2.appendChild(sel);
       const meld = el("p", "pf-klein ki-fehler"); meld.setAttribute("role", "status");

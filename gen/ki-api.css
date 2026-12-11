@@ -33,3 +33,6 @@
 .ki-details .ki-text{max-height:70vh; overflow:auto}
 .ki-bogen{margin-top:12px}
 @media print{ .ki-box{display:none} }
+
+/* Abstand zu den Kopierknöpfen darunter (gen/ai-chat.js) */
+.ki-box + .pf-ai{margin-top:12px}
