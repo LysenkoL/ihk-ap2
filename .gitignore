@@ -28,3 +28,14 @@ notion-export.json
 raw/
 _tmp/
 
+
+# APK (Android-Hülle, Capacitor)
+node_modules/
+www/
+dist-apk/
+*.apk
+*.aab
+# Schlüssel zum Unterschreiben: nie in ein öffentliches Repository
+android/keystore.properties
+*.jks
+*.keystore

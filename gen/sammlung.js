@@ -505,6 +505,10 @@
   let vorratLaeuft = false;
   function offlineVorrat(anzeige) {
     const ix = index();
+    if (root.GENAPK && root.GENAPK.aktiv) {                  /* APK: alle Blöcke liegen im Paket */
+      if (anzeige) anzeige.textContent = "Офлайн: все блоки уже внутри приложения.";
+      return;
+    }
     if (!ix || !root.caches || typeof root.fetch !== "function") return;
     const dateien = (ix.bloecke || []).map(b => b.datei).concat(["sammlung/analyse.js"]);
     const zeig = (n, fehler) => {

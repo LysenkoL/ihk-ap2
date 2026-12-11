@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nichts geht in die Cloud-Sicherung von Android: im Speicher der App liegt auch der
+     API-Schlüssel. Der Lernstand wandert über „Stand senden“ / „Stand holen“. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+</data-extraction-rules>
