@@ -335,3 +335,9 @@
 .az-pp-p{flex:none; white-space:nowrap}
 .az-pp-summe{font-weight:700; margin:8px 0 4px}
 .az-pp-hinweis{font-size:12.5px; color:var(--muted); margin:6px 0 0}
+
+/* Startseite: der jüngste Prüfungstermin steht für sich (gen/azubi.js → neuesteKarte) */
+.az-neueste{display:flex; flex-direction:column; gap:3px; background:var(--pruefer-soft); border:1px solid var(--pruefer); border-radius:12px; padding:11px 13px; margin:8px 0 10px}
+.az-neueste > b{font-family:var(--display); font-size:18px; line-height:1.25}
+.az-neueste-info{font-size:13px; line-height:1.45; color:var(--ink)}
+.az-neueste .steuer{margin-top:8px}

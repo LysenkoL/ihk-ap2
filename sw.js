@@ -25,7 +25,7 @@
 /* Bei jeder Veröffentlichung hochzählen — dann wirft der Worker den alten
    Programm-Cache weg und holt alles frisch. Die Bilder bleiben davon
    unberührt.                                                              */
-const VERSION   = "ihk-ap2-v35";
+const VERSION   = "ihk-ap2-v37";
 const CACHE_APP = VERSION + "-app";
 const CACHE_BILD = "ihk-ap2-bilder";       /* ohne Version — bleibt bestehen */
 /* Große Bibliotheken (SQL-Datenbank, 0,7 MB) tragen die Version im Pfad
@@ -83,6 +83,11 @@ const GRUNDGERUEST = [
   "./gen/glossar.js",
   "./gen/ikonen.js",
   "./gen/kern.js",
+  "./gen/ki-api.css",
+  "./gen/ki-api.js",
+  "./gen/sammlung.css",
+  "./gen/sammlung.js",
+  "./sammlung/index.js",
   "./gen/kompakt.js",
   "./gen/kurzfragen.css",
   "./gen/lernen-daten.js",

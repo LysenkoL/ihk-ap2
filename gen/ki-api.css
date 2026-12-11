@@ -1,0 +1,38 @@
+/* gen/ki-api.css — „Проверка прямо здесь“ (Claude API). Zuerst für 390 px. */
+.ki-box{margin-top:10px; border:1px solid var(--pruefer); border-radius:11px; padding:10px 12px; background:var(--pruefer-soft)}
+.ki-kopf{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.ki-kopf b{font-size:14px}
+.ki-marke{font-size:11.5px; font-weight:800; border-radius:99px; padding:2px 9px; background:var(--card); color:var(--pruefer)}
+.ki-reihe{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center}
+.ki-box .btn{font-family:var(--body); text-transform:none; letter-spacing:0; font-size:13.5px; border-radius:9px; min-height:40px; padding:7px 13px}
+.ki-box .btn.ghost{border-color:var(--rule); background:var(--card); color:var(--ink)}
+.ki-box .btn[disabled]{opacity:.55}
+.ki-status:empty{display:none}
+.ki-fehler{color:var(--red)}
+.ki-fehler:empty{display:none}
+.ki-alt{color:var(--warn)}
+.ki-meta{font-family:var(--data)}
+.ki-live{margin-top:8px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13.5px; line-height:1.5; background:var(--card);
+  border-radius:9px; padding:8px 10px; max-height:50vh; overflow:auto}
+.ki-text{margin-top:8px; background:var(--card); border-radius:9px; padding:8px 10px; font-size:14px; line-height:1.5; overflow-wrap:anywhere}
+.ki-text p{margin:5px 0}
+.ki-text h4{margin:10px 0 4px; font-size:14.5px}
+.ki-text ul{margin:5px 0; padding-left:20px}
+.ki-text li{margin:3px 0}
+.ki-text code{font-family:var(--data); font-size:13px; background:var(--field); border-radius:4px; padding:0 4px}
+.ki-code{font-family:var(--data); font-size:12.5px; line-height:1.45; background:var(--field); border-radius:8px; padding:8px; margin:6px 0;
+  overflow-x:auto; white-space:pre}
+.ki-frage{margin:10px 0 0; font-size:13.5px}
+.ki-einst{margin-top:8px; background:var(--card); border-radius:9px; padding:10px}
+.ki-l{display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin-top:6px}
+.ki-inp, .ki-sel{display:block; width:100%; min-width:0; box-sizing:border-box; margin-top:4px; font-size:16px; padding:8px 10px;
+  border:1px solid var(--rule); border-radius:8px; background:var(--card); color:var(--ink); font-family:var(--body); font-weight:400}
+.ki-nachfrage .ki-inp{flex:1 1 180px; width:auto; margin-top:0}
+.ki-details{margin-top:8px}
+.ki-details summary{cursor:pointer; font-size:12.5px; color:var(--muted); min-height:32px; display:flex; align-items:center}
+.ki-details .ki-text{max-height:70vh; overflow:auto}
+.ki-bogen{margin-top:12px}
+@media print{ .ki-box{display:none} }
+
+/* Abstand zu den Kopierknöpfen darunter (gen/ai-chat.js) */
+.ki-box + .pf-ai{margin-top:12px}

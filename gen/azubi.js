@@ -220,7 +220,24 @@
      selben Bogen, brauchen aber kein Azubi-Paket. */
   const virtuelle = () => ((root.IHK_PROGNOSE && root.IHK_PROGNOSE.pruefungen) || []).filter(m => m && m.id && Array.isArray(m.aufgaben));
   const virt = id => virtuelle().find(m => m.id === id) || null;
-  const modul = id => { const v = virt(id); if (v) return v; const p = paket(); return p ? p.module.find(m => m.id === id) || null : null; };
+  /* Fremde Module: die Aufgabensammlung (gen/sammlung.js) läuft im selben Bogen.
+     Sie gehört absichtlich NICHT zu alleModule(): so zählt sie weder in «Мой уровень»
+     noch im Radar, im Lernweg oder bei „Fehler wiederholen“ mit. */
+  const fremd = id => { const S = root.GENSAMMLUNG; try { return (S && typeof S.modul === "function" && S.modul(id)) || null; } catch (e) { return null; } };
+  const fremdLaden = id => {
+    const S = root.GENSAMMLUNG;
+    if (!id || !S || typeof S.ladenFuer !== "function") return Promise.resolve();
+    try { return Promise.resolve(S.ladenFuer(id)).catch(() => null); } catch (e) { return Promise.resolve(); }
+  };
+  const modul = id => {
+    const v = virt(id); if (v) return v;
+    const p = paket();
+    return (p && p.module.find(m => m.id === id)) || fremd(id);
+  };
+  /** Module, die kein Azubi-Paket brauchen */
+  const ohnePaket = m => !!(m && (m.virtuell || m.sammlung));
+  /** Kurzname für Überschriften, Markdown und die Chat-Gruppe */
+  const nameVon = m => m.virtuell ? "Prognose-Prüfung " + m.nr : m.kurz;
   /** Alle Module: Paket (falls geladen) + Prognose-Prüfungen */
   const alleModule = () => (paket() ? paket().module : []).concat(virtuelle());
 
@@ -454,13 +471,19 @@
      Ab hier: Oberfläche (nur im Browser)
      ====================================================================== */
   const ERLAUBT = new Set(["p", "div", "br", "b", "strong", "i", "em", "u", "s", "sub", "sup", "ul", "ol", "li",
-    "table", "thead", "tbody", "tfoot", "tr", "td", "th", "pre", "code", "h3", "h4", "hr", "img"]);
+    "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "pre", "code", "h3", "h4", "hr", "img", "span"]);
+  /* Klassen sind nur für die Aufgabensammlung erlaubt und nur mit dem Präfix fs- (gen/sammlung.css) */
+  const KLASSE_OK = /^fs-[a-z0-9-]{1,40}$/;
   const WEG = new Set(["script", "style", "iframe", "object", "embed", "link", "meta", "svg", "math", "form", "input", "button", "textarea", "select"]);
 
   function bildSrc(k) {
     const p = paket();
     const v = p && p.bilder && p.bilder[k];
-    return (typeof v === "string" && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(v)) ? v : null;
+    if (typeof v === "string" && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(v)) return v;
+    /* Zeichnungen der Aufgabensammlung: SVG als Bild (in <img> läuft kein Skript) */
+    const S = root.GENSAMMLUNG;
+    const f = S && typeof S.bild === "function" ? S.bild(k) : null;
+    return (typeof f === "string" && /^data:image\/svg\+xml;charset=utf-8,/.test(f)) ? f : null;
   }
 
   /** Paket-HTML → sicheres Fragment (Whitelist, keine Attribute außer colspan/rowspan) */
@@ -478,13 +501,17 @@
           const an = at.name.toLowerCase();
           const ok = ((tag === "td" || tag === "th") && (an === "colspan" || an === "rowspan") && /^\d{1,2}$/.test(at.value)) ||
                      (tag === "img" && an === "data-bild");
+          if (an === "class") {
+            const kl = at.value.split(/\s+/).filter(x => KLASSE_OK.test(x));
+            if (kl.length) { n.setAttribute("class", kl.join(" ")); return; }
+          }
           if (!ok) n.removeAttribute(at.name);
         });
         if (tag === "img") {
           const src = bildSrc(n.getAttribute("data-bild"));
           if (!src) { n.replaceWith(el("span", "az-bild-fehlt", "Bild fehlt.")); return; }
           n.setAttribute("src", src); n.setAttribute("alt", ""); n.setAttribute("loading", "lazy");
-          n.className = "az-bild";
+          n.className = "az-bild" + (src.charAt(11) === "s" ? " fs-svg" : "");
           return;
         }
         if (tag === "table") {
@@ -529,19 +556,24 @@
 
   function zeigen() {
     const s = seite();
-    const vorher = ["scBogen", "scAuswertung", "scKatalog", "scWieder", "scRadar"].find(id => $(id) && !$(id).hidden) || "scStart";
+    const vorher = ["scBogen", "scAuswertung", "scKatalog", "scWieder", "scRadar", "scSammlung"].find(id => $(id) && !$(id).hidden) || "scStart";
     if (vorher !== "scAzubi") herkunft = vorher;
     document.querySelectorAll("div.seite[id^='sc'], #scBogen").forEach(e => { if (e.id !== "scAzubi") e.hidden = true; });
     s.hidden = false;
     const f = $("fuss"); if (f) f.hidden = true;
     const kt = $("kopfTitel"); if (kt) kt.hidden = false;
-    const vm = VIEW.id && virt(VIEW.id);
-    if ($("kTitel")) $("kTitel").textContent = vm ? "Prognose-Prüfung " + vm.nr : "Echte AP2-Prüfungen";
-    if ($("kEyebrow")) $("kEyebrow").textContent = vm ? "Themen-Radar" : "IHK · Teil 2 · WiSo, GA1, GA2";
+    kopfSetzen();
     if (root.GENZURUECK) {
       try { root.GENZURUECK.hoeher && root.GENZURUECK.hoeher("scAzubi", (herkunft === "scKatalog" || herkunft === "scWieder") ? "scStart" : herkunft); } catch (e) { }
       try { root.GENZURUECK.knopfPflegen(); } catch (e) { }
     }
+  }
+
+  function kopfSetzen() {
+    const vm = VIEW.id && virt(VIEW.id);
+    const fm = !vm && VIEW.id && fremd(VIEW.id);
+    if ($("kTitel")) $("kTitel").textContent = vm ? "Prognose-Prüfung " + vm.nr : fm ? fm.kurz + " · " + fm.titel : "Echte AP2-Prüfungen";
+    if ($("kEyebrow")) $("kEyebrow").textContent = vm ? "Themen-Radar" : fm ? "Сборник задач" : "IHK · Teil 2 · WiSo, GA1, GA2";
   }
 
   function verlauf(neu) {
@@ -558,7 +590,7 @@
 
   /** Öffentlicher Einstieg: ohne id die Übersicht, mit id der Bogen */
   function oeffnen(id, opt) {
-    laden().then(() => {
+    laden().then(() => fremdLaden(id)).then(() => {
       if (id && !modul(id)) id = null;
       lauffStop();
       VIEW = id ? { art: (opt && opt.ergebnis) ? "ergebnis" : "modul", id, ziel: opt && opt.ziel, modus: opt && opt.modus } : { art: "liste" };
@@ -576,7 +608,7 @@
     s.appendChild(box);
     if (VIEW.art !== "modul" && LAUF) { lauffStop(); LAUF = null; }
     const m = VIEW.id ? modul(VIEW.id) : null;
-    if (!paket() && !(m && m.virtuell)) { keinPaket(box); return; }
+    if (!paket() && !ohnePaket(m)) { keinPaket(box); return; }
     if (VIEW.art === "modul" && m) bogenZeichnen(box, m);
     else if (VIEW.art === "ergebnis" && m) ergebnisZeichnen(box, m);
     else { VIEW = { art: "liste" }; listeZeichnen(box); }
@@ -842,7 +874,8 @@
     /* Sprung aus Katalog/Suche auf eine bestimmte Teilaufgabe: gleich üben.
        Aus dem Endspurt kommt nur eine Empfehlung — die Uhr startet erst,
        wenn man selbst „Als Prüfung“ tippt. */
-    if (!z.modus && VIEW.ziel) {
+    /* Die Aufgabensammlung ist reines Üben: ohne Startkarte, ohne Uhr */
+    if (!z.modus && (VIEW.ziel || m.sammlung)) {
       z.modus = "uebung"; z.start = Date.now(); z.zeit = 0; z.abgegeben = false;
       sichern(true);
     }
@@ -853,6 +886,11 @@
     }
 
     box.appendChild(leiste(m, z));
+
+    /* Aufgabensammlung: Hinweis, Theorie und Belegsatz zeichnet gen/sammlung.js */
+    if (m.sammlung && root.GENSAMMLUNG && typeof root.GENSAMMLUNG.vorspann === "function") {
+      try { const v = root.GENSAMMLUNG.vorspann(m, z); if (v) box.appendChild(v); } catch (e) { console.error("Azubi/Sammlung:", e); }
+    }
 
     /* Einleitung / Situation */
     if ((m.einleitung || []).length) {
@@ -893,7 +931,12 @@
       const mx = (a.teile || []).reduce((s, t) => s + (t.punkte || 0), 0);
       h.appendChild(el("span", "n", fmt(mx) + " P."));
       sec.appendChild(h);
+      /* Einleitung der Aufgabe, die für alle Teilaufgaben gilt (Aufgabensammlung) */
+      if (a.kontext) sec.appendChild(htmlIn(el("div", "az-text az-kontext"), a.kontext));
       (a.teile || []).forEach(t => sec.appendChild(teilKarte(m, t, z)));
+      if (m.sammlung && root.GENSAMMLUNG && typeof root.GENSAMMLUNG.nachAufgabe === "function") {
+        try { const f = root.GENSAMMLUNG.nachAufgabe(m, a); if (f) sec.appendChild(f); } catch (e) { console.error("Azubi/Sammlung:", e); }
+      }
       box.appendChild(sec);
     });
 
@@ -918,9 +961,14 @@
   /** „Zur Übersicht“ — bei den Prognose-Prüfungen ist das der Themen-Radar */
   function zurUebersicht(m) {
     const radar = m && m.virtuell && root.GENRADAR;
-    const b = el("button", "btn ghost", radar ? "Zum Themen-Radar" : "Zur Übersicht");
+    const samml = m && m.sammlung && root.GENSAMMLUNG;
+    const b = el("button", "btn ghost", radar ? "Zum Themen-Radar" : samml ? "К сборнику задач" : "Zur Übersicht");
     b.type = "button";
-    b.onclick = () => { if (radar) { lauffStop(); LAUF = null; root.GENRADAR.oeffnen("rdPruefungen"); } else oeffnen(null); };
+    b.onclick = () => {
+      if (radar) { lauffStop(); LAUF = null; root.GENRADAR.oeffnen("rdPruefungen"); }
+      else if (samml) { lauffStop(); LAUF = null; root.GENSAMMLUNG.oeffnen(m.block); }
+      else oeffnen(null);
+    };
     return b;
   }
 
@@ -1084,7 +1132,7 @@
 
     const meta = el("div", "az-meta");
     if (t.sek) meta.appendChild(el("span", "az-min", "≈ " + Math.max(1, Math.round(t.sek / 60)) + " Min."));
-    const kat = katalogFuer(m)[t.id];
+    const kat = m.sammlung ? null : katalogFuer(m)[t.id];
     if (kat) {
       kat.kreise.forEach(k => {
         const b = el("button", "kt-etikett klein", "Katalog " + k);
@@ -1101,6 +1149,8 @@
     htmlIn(tx, t.text);
     c.appendChild(tx);
     (t.anlagen || []).forEach(an => c.appendChild(anlage(an)));
+    const erkl = erklaerKasten(m, t, z);
+    if (erkl) c.appendChild(erkl);
 
     c.appendChild(eingabe(m, t, z, c));
 
@@ -1127,6 +1177,41 @@
     /* GENFOTOS */ if (root.GENFOTOS) { try { root.GENFOTOS.anhaengen(c, m, t); } catch (e) { console.error("Azubi/Fotos:", e); } }
     /* GENMARKEN */ if (root.GENMARKEN && root.GENMARKEN.anhaengen) { try { root.GENMARKEN.anhaengen(c, m, t); } catch (e) { console.error("Azubi/Marken:", e); } }
     return c;
+  }
+
+  /** Aufgabe + Material als Klartext — für «Объяснить по-русски» */
+  function frageMd(t) {
+    return htmlZuMd(t.text) + (t.anlagen || []).map(x => "\n\nAnlage: " + textAus(x.titel) + "\n" + htmlZuMd(x.html)).join("");
+  }
+  function kontextMd(m, t) {
+    if (t.kontext) return htmlZuMd(t.kontext);
+    if (m.sammlung) return "";
+    return (m.einleitung || []).map(e => htmlZuMd(e.html)).join("\n\n");
+  }
+
+  /** «Объяснить задание по-русски»: Claude-API direkt hier, darunter das Kopieren.
+      In einer laufenden Prüfungssimulation gibt es die Hilfe nicht. */
+  function erklaerKasten(m, t, z) {
+    const K = root.GENKIAPI;
+    if (!K || typeof K.erklaer !== "function" || typeof K.erklaerAufgabe !== "function") return null;
+    if (z.modus === "pruefung" && !z.abgegeben) return null;
+    const d = el("details", "az-erklaer");
+    d.appendChild(el("summary", null, "Объяснить задание по-русски"));
+    let fertig = false;
+    d.addEventListener("toggle", () => {
+      if (!d.open || fertig) return;
+      fertig = true;
+      const text = () => K.erklaerAufgabe({
+        name: nameVon(m) + (m.sammlung ? "" : ", Aufgabe " + t.nr + (t.label ? " " + t.label : "")),
+        punkte: t.punkte, kontext: kontextMd(m, t), frage: frageMd(t)
+      });
+      d.appendChild(el("p", "az-info", "Claude объяснит, что требуется и как строить ответ, но не решит задание за тебя."));
+      try { d.appendChild(K.erklaer({ id: "az:" + m.id + ":" + t.id, baueText: text })); } catch (e) { console.error("Azubi/Erklären:", e); }
+      if (root.GENAICHAT && typeof root.GENAICHAT.controls === "function") {
+        try { d.appendChild(root.GENAICHAT.controls({ group: { id: "az:" + m.id, name: nameVon(m) }, buildText: text })); } catch (e) { console.error("Azubi/Erklären:", e); }
+      }
+    });
+    return d;
   }
 
   function ersetzeKarte(m, t, z) {
@@ -1386,9 +1471,9 @@
            und Claude bewertete dann „fehlt“, obwohl es dastand. */
         box.appendChild(root.GENPRUEFEN.kasten({
           klartext: true,
-          frage: htmlZuMd(t.text) + (t.anlagen || []).map(x => "\n\nAnlage: " + textAus(x.titel) + "\n" + htmlZuMd(x.html)).join(""),
+          frage: (t.kontext ? htmlZuMd(t.kontext) + "\n\n" : "") + frageMd(t),
           loesung: htmlZuMd(t.loesung), hinweis: htmlZuMd(t.hinweis), punkte: t.punkte,
-          gruppe: { id: "az:" + m.id, name: m.virtuell ? "Prognose-Prüfung " + m.nr : m.kurz },
+          gruppe: { id: "az:" + m.id, name: nameVon(m) },
           antwort: () => antwortMd(t, z.a[t.id])
         }));
       } catch (e) { console.error("Azubi/Prüfen:", e); }
@@ -1772,11 +1857,11 @@
     opt = opt || {};
     const s = auswertung(m, z);
     const L = [];
-    L.push("# " + (m.virtuell ? "Prognose-Prüfung " + m.nr : m.kurz) + ": " + m.titel, "");
+    L.push("# " + nameVon(m) + ": " + m.titel, "");
     L.push("- Stand: " + datum(Date.now()) + " · " + (z.modus === "pruefung" ? "Prüfungsmodus" + (z.zeit ? ", Zeit " + minuten(z.zeit) : "") : "Übungsmodus"));
     L.push("- Maximal: " + fmt(s.max) + " Punkte · bisher bewertet: " + fmt(s.punkte) + " P. in " + s.bewertet + " von " + s.n + " Teilaufgaben");
     L.push("");
-    L.push("> Du bist Prüfer der IHK-Abschlussprüfung Teil 1 (AP1) für Fachinformatiker Anwendungsentwicklung.");
+    L.push("> Du bist Prüfer der IHK-Abschlussprüfung Teil 2 (AP2) für Fachinformatiker Anwendungsentwicklung.");
     L.push("> Bewerte jede Teilaufgabe so streng wie in der echten Prüfung — gegen Musterlösung und Bewertungshinweis.");
     L.push("> Gib je Teilaufgabe: erreichte Punkte, was gefehlt hat, und eine verbesserte Antwort in kurzen, einfachen");
     L.push("> deutschen Sätzen (Niveau B1); Fachbegriffe deutsch, dahinter in Klammern die russische Übersetzung.");
@@ -1789,6 +1874,7 @@
       if (!teile.length) return;
       const mx = (a.teile || []).reduce((x, t) => x + (t.punkte || 0), 0);
       L.push("", "## Aufgabe " + a.nr + ": " + textAus(a.titel) + " (" + fmt(mx) + " Punkte)");
+      if (a.kontext) L.push("", htmlZuMd(a.kontext));
       teile.forEach(t => {
         n++;
         const an = z.a[t.id];
@@ -1832,7 +1918,7 @@
     const box = el("div", "az-extra");
     box.appendChild(el("span", "az-extra-t", "Claude & Papier"));
     const reihe = el("div", "az-extra-reihe");
-    const gruppe = { id: "az:" + m.id, name: m.virtuell ? "Prognose-Prüfung " + m.nr : m.kurz };
+    const gruppe = { id: "az:" + m.id, name: nameVon(m) };
     const md = (nurText) => {
       const b = el("button", "btn", nurText ? "Nur Textantworten für Claude" : "Markdown für Claude");
       b.type = "button";
@@ -1897,6 +1983,22 @@
     box.appendChild(pf);
     imp.onclick = () => { pf.hidden = !pf.hidden; if (!pf.hidden) ta.focus(); };
 
+    /* Ganzen Bogen direkt prüfen (gen/ki-api.js): die Antwort landet im Feld „Punkte einfügen“ —
+       übernommen wird erst mit „Übernehmen“. Das Kopieren oben bleibt unverändert. */
+    if (root.GENKIAPI && typeof root.GENKIAPI.bogen === "function") {
+      try {
+        box.appendChild(root.GENKIAPI.bogen({
+          id: "bogen:" + m.id,
+          baueText: nurText => { sichern(true); return markdown(m, zustand(m.id), { nurText }).text; },
+          fertig: antwort => {
+            ta.value = antwort; pf.hidden = false;
+            const n = Object.keys(punkteLesen(m, antwort)).length;
+            meldung(n ? n + " Bewertungen erkannt — ansehen und mit „Übernehmen“ eintragen." : "Kein PUNKTE-Block erkannt — Punkte bitte von Hand eintragen.", !n);
+          }
+        }));
+      } catch (e) { console.error("Azubi/KI-API:", e); }
+    }
+
     /* Drucken: leer, mit Antworten, mit Lösungen */
     const dw = el("div", "az-druckwahl");
     dw.hidden = true;
@@ -1919,7 +2021,7 @@
     if (d) d.remove();
     d = el("div"); d.id = "azDruck";
     const kopf = el("header", "azd-kopf");
-    kopf.appendChild(el("h1", null, (m.virtuell ? "Prognose-Prüfung " + m.nr : m.kurz) + " — " + m.titel));
+    kopf.appendChild(el("h1", null, nameVon(m) + " — " + m.titel));
     kopf.appendChild(el("p", null, "Name: ______________________    Datum: ____________    Zeit: " + (m.minuten || 90) + " Min. · " + fmt(auswertung(m, z).max) + " Punkte" +
       (art === "leer" ? "" : " · " + (art === "loesungen" ? "mit Antworten und Lösungen" : "mit meinen Antworten"))));
     d.appendChild(kopf);
@@ -2072,6 +2174,8 @@
     }
     const liste = sortiert(P.module, zustand, P.bisher);
     const fertig = liste.filter(e => e.s.fertig).length;
+    const frisch = neuesteKarte(P, liste);
+    if (frisch) b.appendChild(frisch);
     b.appendChild(el("p", null, P.module.length + " Original-Bögen — angefangene Prüfungen gehen nicht verloren."));
     const reihe = el("div", "az-start-reihe");
     const k = (n, text, klasse) => { const c = el("div", "az-start-k" + (klasse ? " " + klasse : "")); c.appendChild(el("b", null, String(n))); c.appendChild(el("span", null, text)); reihe.appendChild(c); };
@@ -2092,6 +2196,38 @@
     b.appendChild(st);
     zahlSetzen(fertig + "/" + P.module.length + " fertig");
   }
+  /** Der jüngste Prüfungstermin steht für sich oben: zuerst als Simulation mit Uhr.
+      Das Paket ist nach Termin sortiert (neueste zuerst, tools/paket_bauen.py). */
+  function neuesteModule(P) {
+    const erst = P && P.module && P.module[0];
+    if (!erst || !erst.termin) return [];
+    return P.module.filter(m => m.termin === erst.termin && m.art === "pruefung");
+  }
+  function neuesteKarte(P, liste) {
+    const satz = neuesteModule(P);
+    if (!satz.length) return null;
+    const k = el("div", "az-neueste");
+    k.appendChild(el("span", "az-eyebrow", "Самый свежий экзамен"));
+    k.appendChild(el("b", null, satz[0].termin));
+    const offen = satz.some(m => { const e = liste.find(x => x.m.id === m.id); return e && e.g === "neu"; });
+    k.appendChild(el("span", "az-neueste-info", offen
+      ? "Сначала пройди как настоящий: 90 минут на лист, без подсказок. Решения ZPA откроются после сдачи."
+      : "Листы этого термина уже начаты или пройдены."));
+    const st = el("div", "steuer");
+    satz.forEach(m => {
+      const e = liste.find(x => x.m.id === m.id) || { g: "neu", s: {} };
+      const name = bereichVon(m).toUpperCase().replace("WISO", "WiSo");
+      const text = e.g === "neu" ? name + " — симуляция" : e.g === "weiter" ? name + " — продолжить"
+        : name + " — " + fmt(e.s.prozent != null ? e.s.prozent : e.pr) + " %";
+      const kn = el("button", "btn" + (e.g === "neu" ? " primary" : ""), text);
+      kn.type = "button";
+      kn.onclick = () => oeffnen(m.id, e.g === "neu" ? { modus: "pruefung" } : undefined);
+      st.appendChild(kn);
+    });
+    k.appendChild(st);
+    return k;
+  }
+
   function zahlSetzen(text) {
     const d = document.querySelector('details.st-block[data-key="azubi"] .st-zahl');
     if (d) d.textContent = text;
@@ -2114,7 +2250,7 @@
         if (name === "scAzubi") {
           const st = history.state || {};
           VIEW = st.az ? { art: st.azArt || "modul", id: st.az } : { art: "liste" };
-          laden().then(() => { zeichnen(); zeigen(); });
+          laden().then(() => fremdLaden(VIEW.id)).then(() => { zeichnen(); zeigen(); });
           return;
         }
         const s = $("scAzubi");
@@ -2130,7 +2266,8 @@
       if (st.seite !== "scAzubi" || !s || s.hidden) return;
       lauffStop();
       VIEW = st.az ? { art: st.azArt || "modul", id: st.az } : { art: "liste" };
-      zeichnen();
+      if (VIEW.id && !modul(VIEW.id)) fremdLaden(VIEW.id).then(() => { zeichnen(); kopfSetzen(); });
+      else { zeichnen(); kopfSetzen(); }
     });
     /* Andere Bereiche blenden sich selbst ein — dann Bereich schließen, Uhr anhalten */
     if (!root.__azWache && root.MutationObserver) {
@@ -2201,7 +2338,7 @@
   }
 
   const api = {
-    oeffnen, zeigen, block, laden, importieren, paket, modul, alleModule, zustand, ansicht, teileVon, bereichVon,
+    oeffnen, zeigen, block, neuesteModule, laden, importieren, paket, modul, alleModule, zustand, ansicht, teileVon, bereichVon, sicher, htmlIn, anlage, textAus, nameVon,
     normText, zahlen, feldRichtig, textVarianten, pruefe, markdown, punkteLesen, punkteFuer, htmlZuMd, antwortMd, stellen, hatAntwort, note, auswertung, einordnen, sortiert, paketAusText, neuerVersuch, pruefungStarten, loesungAnsehen, antwortSetzen, beobachten, zeitFortschreiben, pruefungAbgeben,
     get VIEW() { return VIEW; }
   };

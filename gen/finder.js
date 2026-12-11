@@ -105,6 +105,8 @@ window.GENFINDER = (function () {
       ["Klassendiagramm üben", "UML · neue Aufgabe", "diagramm", klick("btnKlassen"), "uml klasse klassendiagramm"],
       ["Eigene Vorgangsliste", "Netzplan aus eigener Tabelle", "diagramm", klick("btnNetzEigen"), "netzplan eigene vorgänge"],
       ["Karteikarten starten", "Begriffe und Kurzfragen", "karten", klick("btnKK"), "karteikarten karten lernen"],
+      ["Сборник задач", "237 задач с решениями и теорией по темам · ИИ, не проверено", "themen",
+        () => window.GENSAMMLUNG && window.GENSAMMLUNG.oeffnen(), "сборник задач sammlung aufgaben trainer theorie themen block sql uml algorithmen testen oop datenbanken тренировка"],
       ["Themen-Radar", "Was kommt am 30.09.? Prognose je Thema + dein Stand", "radar",
         () => window.GENRADAR && window.GENRADAR.oeffnen(), "radar prognose themen wahrscheinlich häufigkeit statistik analyse vorhersage priorität"],
       ["Prognose-Prüfung 1", "Kosten & Strom · IPv4/IPv6 · Sicherheit & Backup · Algorithmus & ER", "radar",
@@ -166,7 +168,7 @@ window.GENFINDER = (function () {
       }, "update version neu laden aktualisieren"]
     ];
     /* AP2: Befehle für Module, die hier (noch) nicht geladen sind, ausblenden */
-    const BRAUCHT = { "Themen-Radar": "GENRADAR", "Prognose-Prüfung 1": "IHK_PROGNOSE", "Prognose-Prüfung 2": "IHK_PROGNOSE",
+    const BRAUCHT = { "Сборник задач": "IHK_SAMMLUNG", "Themen-Radar": "GENRADAR", "Prognose-Prüfung 1": "IHK_PROGNOSE", "Prognose-Prüfung 2": "IHK_PROGNOSE",
       "Prognose-Prüfung 3": "IHK_PROGNOSE", "Kurzfragen schreiben": "GENSATZ", "Kurzfragen: welche Antwort gibt volle Punkte?": "GENSATZ",
       "Kurzfragen aufdecken": "GENSATZ", "Formelblatt & Operatoren": "GENFORMELN", "Rechenaufgaben üben": "GENRECHNEN",
       "Rechen-Sprint": "GENSPRINT", "Mini-Rechen-Sprint": "GENSPRINT", "Spickzettel öffnen": "GENSPICK",

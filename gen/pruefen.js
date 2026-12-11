@@ -191,6 +191,11 @@
     return zeilen.join("\n");
   }
 
+  /** Text für einen KI-Chat oder die API: wie prompt(), die Antwort darf eine Funktion sein */
+  function chatText(o) {
+    return prompt(Object.assign({}, o, { antwort: typeof o.antwort === "function" ? o.antwort() : o.antwort }));
+  }
+
   /* ======================================================================
      Wohin mit dem Text? Einstellung und Chat je Prüfung
      ====================================================================== */
@@ -418,10 +423,16 @@
       inhalt.appendChild(ul);
       if (opt.mitLoesung === false) inhalt.appendChild(el("p", "pf-klein", "Stichworte der Musterlösung zeigt der Check erst nach „Lösung zeigen“."));
 
+      /* Derselbe Text geht an die API und in die Zwischenablage */
+      const baueText = () => chatText({ frage, loesung, hinweis, punkte: opt.punkte, pruefung: opt.pruefung, antwort });
+      /* Direkt hier prüfen (gen/ki-api.js, eigener API-Schlüssel) — das Kopieren darunter bleibt */
+      if (root.GENKIAPI && typeof root.GENKIAPI.block === "function") {
+        try { inhalt.appendChild(root.GENKIAPI.block({ id: gruppe.id + "|" + frage, baueText })); } catch (e) { console.error("KI-API:", e); }
+      }
       if (root.GENAICHAT && typeof root.GENAICHAT.controls === "function") {
         inhalt.appendChild(root.GENAICHAT.controls({
           group: gruppe,
-          buildText: () => claudeText({ frage, loesung, hinweis, punkte: opt.punkte, pruefung: opt.pruefung, antwort })
+          buildText: baueText
         }));
       } else {
         inhalt.appendChild(claudeTeil({ frage, loesung, hinweis, punkte: opt.punkte, pruefung: opt.pruefung, antwort }, gruppe));
@@ -474,7 +485,7 @@
 
   function einhaengen() { karteUmhuellen(); }
 
-  const api = { operatorVon, anzahlVon, punkteIn, stichworte, analyse, prompt, kasten, OPERATOREN,
+  const api = { operatorVon, anzahlVon, punkteIn, stichworte, analyse, prompt, chatText, kasten, OPERATOREN,
                 pruefeLink, modus, setzeModus, chatVon, setzeChat, gruppeIhk, MODI, senden, kopierenRoh };
   root.GENPRUEFEN = api;
   if (typeof module === "object" && module.exports) module.exports = api;
