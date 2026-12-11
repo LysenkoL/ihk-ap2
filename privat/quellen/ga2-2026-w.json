@@ -1,0 +1,517 @@
+{
+ "id": "ga2-2026-w",
+ "bereich": "ga2",
+ "termin": "Winter 2026/27",
+ "kurz": "GA2 W26/27",
+ "minuten": 90,
+ "schluessel": "Lösungshinweise der ZPA (Abschlussprüfung Winter 2026/27)",
+ "situation": "<p>Die AMAG GmbH ist eine große deutsche Fachhandelskette für Tiernahrung und Tierzubehör. Für ihre 60 Märkte beschafft die AMAG GmbH die Waren und Dienstleistungen bei circa 120 zertifizierten und freigegebenen Lieferanten.</p><p>Die Geschäftsführung möchte eine elektronische Abwicklung der Beschaffung von Waren und Dienstleistungen (E-Procurement) einführen.</p><p>Im Zuge der Digitalisierung sollen die analogen Unterlagen der letzten drei Jahre digital erfasst werden. Für das Scannen dieser Unterlagen als PDF-Dateien für die AMAG GmbH ist ein externer Dienstleister, die „Scan Services“, zuständig.</p><p>Sie sind auch an dem Projekt „Einführung E-Procurement“ beteiligt.</p>",
+ "beleg": [
+  {
+   "id": "akt",
+   "titel": "Belegsatz: UML-Aktivitätsdiagramm",
+   "html": "<img data-bild=\"w26-beleg-akt\">"
+  },
+  {
+   "id": "zustand",
+   "titel": "Belegsatz: UML-Zustandsdiagramm",
+   "html": "<img data-bild=\"w26-beleg-zustand\">"
+  },
+  {
+   "id": "klasse",
+   "titel": "Belegsatz: UML-Klassendiagramm",
+   "html": "<img data-bild=\"w26-beleg-klasse\">"
+  },
+  {
+   "id": "sql",
+   "titel": "Belegsatz: SQL-Syntax (Auszug)",
+   "html": "<img data-bild=\"w26-beleg-sql1\"><img data-bild=\"w26-beleg-sql2\">"
+  }
+ ],
+ "bilder": {
+  "w26-ga2-2aa": {
+   "seite": "w26/ga2-07",
+   "box": [
+    0.025,
+    0.074,
+    0.727,
+    0.952
+   ]
+  },
+  "w26-ga2-2aa-l": {
+   "seite": "w26/l2-3",
+   "box": [
+    0.085,
+    0.1123,
+    0.735,
+    0.433
+   ]
+  },
+  "w26-ga2-2ba": {
+   "seite": "w26/ga2-08",
+   "box": [
+    0.105,
+    0.1935,
+    0.86,
+    0.556
+   ]
+  },
+  "w26-ga2-2ba-l": {
+   "seite": "w26/l2-3",
+   "box": [
+    0.085,
+    0.6405,
+    0.735,
+    0.8775
+   ]
+  },
+  "w26-ga2-4a": {
+   "seite": "w26/ga2-11",
+   "box": [
+    0.03,
+    0.058,
+    0.83,
+    0.427
+   ]
+  },
+  "w26-ga2-4a-l": {
+   "seite": "w26/l2-5",
+   "box": [
+    0.085,
+    0.14,
+    0.9,
+    0.646
+   ]
+  }
+ },
+ "aufgaben": [
+  {
+   "nr": 1,
+   "titel": "Algorithmen: Rechnungsduplikat erkennen, Rechnung prüfen",
+   "punkte": 26,
+   "themen": [
+    "Algorithmen"
+   ],
+   "text": "<p>Die vom externen Dienstleister „Scan Services“ gelieferten PDF-Dateien enthalten die Rechnungen der letzten drei Jahre. Die mithilfe von OCR erkannten Rechnungsdaten sollen automatisch verarbeitet werden. Dazu werden die Rechnungsdaten in eine Klassenstruktur überführt.</p>",
+   "anlagen": [
+    {
+     "titel": "Klassen Rechnung, Position und RechnungsPruefung",
+     "html": "<p>Die vom externen Dienstleister „Scan Services“ gelieferten PDF-Dateien enthalten die Rechnungen der letzten drei Jahre. Die mithilfe von OCR erkannten Rechnungsdaten sollen automatisch verarbeitet werden. Dazu werden die Rechnungsdaten in eine Klassenstruktur überführt.</p><table><tr><th>Rechnung</th></tr><tr><td>+ rechnungsnummer: String<br>+ lieferant: String<br>+ datum: Date<br>+ positionen: List&lt;Position&gt;<br>+ nettoSumme: Decimal</td></tr><tr><td></td></tr></table><table><tr><th>Position</th></tr><tr><td>+ bezeichnung: String<br>+ stueckzahl: Integer<br>+ einzelpreisNetto: Decimal<br>+ positionspreisNetto: Decimal</td></tr><tr><td></td></tr></table><table><tr><th>RechnungsPruefung</th></tr><tr><td></td></tr><tr><td><pre>+ istDuplikat(neueRechnung: Rechnung,\n              vorhandeneRechnungen: Liste&lt;Rechnung&gt;): Bool\n+ verarbeiteRechnung(neueRechnung: Rechnung,\n              vorhandeneRechnungen: Liste&lt;Rechnung&gt;): String</pre></td></tr></table><p>Sie arbeiten an der Umsetzung der Klasse <code><b>RechnungsPruefung</b></code> mit.</p>"
+    }
+   ],
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 8,
+     "eingabe": "code",
+     "text": "<p><i>Die Klassen Rechnung, Position und RechnungsPruefung stehen in der Anlage.</i></p><p>Sie arbeiten an der Umsetzung der Klasse <code><b>RechnungsPruefung</b></code> mit.</p><p>a) Um doppelte Rechnungen zu erkennen, soll eine Methode <code><b>istDuplikat</b></code> geschrieben werden. Ein Duplikat liegt vor, wenn die Attribute <code><b>rechnungsnummer, lieferant</b></code> und <code><b>datum</b></code> in Objekten der Klasse <code><b>Rechnung</b></code> identisch sind.</p><p><b>Formulieren Sie einen <code>Algorithmus in Pseudocode</code>, der:</b></p><ol><li><b>überprüft, ob <code>neueRechnung</code> als Duplikat in <code>vorhandeneRechnungen</code> existiert,</b></li><li><b><code>true</code> zurückgibt, wenn die Rechnung bereits vorhanden ist,</b></li><li><b>ansonsten <code>false</code> zurückgibt.</b></li></ol><pre>funktion istDuplikat(neueRechnung: Rechnung,\n                     vorhandeneRechnungen: Liste&lt;Rechnung&gt;): Bool</pre>",
+     "loesung": "<pre>funktion istDuplikat(neueRechnung: Rechnung,\n                     vorhandeneRechnungen: Liste&lt;Rechnung&gt;): Bool\n\n     foreach (r: Rechnung in vorhandeneRechnungen)\n        if (r.rechnungsnummer == neueRechnung.rechnungsnummer and\n            r.lieferant == neueRechnung.lieferant and\n            r.datum == neueRechnung.datum)\n           return true\n     return false\n//end funktion</pre>",
+     "hinweis": "Andere korrekte Lösungen sind ebenfalls als richtig zu werten! Vergleich von Nummer, Lieferant, Datum: 3 Punkte. Schleife über vorhandene Rechnungen: 3 Punkte. Rückgabe true wenn Duplikat: 1 Punkt. Rückgabe false wenn kein Duplikat: 1 Punkt.",
+     "pruefpunkte": [
+      {
+       "text": "Vergleich von Nummer, Lieferant, Datum",
+       "punkte": 3
+      },
+      {
+       "text": "Schleife über vorhandene Rechnungen",
+       "punkte": 3
+      },
+      {
+       "text": "Rückgabe true wenn Duplikat",
+       "punkte": 1
+      },
+      {
+       "text": "Rückgabe false wenn kein Duplikat",
+       "punkte": 1
+      }
+     ]
+    },
+    {
+     "nr": "b",
+     "punkte": 18,
+     "eingabe": "code",
+     "text": "<p><i>Die Klassen Rechnung, Position und RechnungsPruefung stehen in der Anlage.</i></p><p><i>Teilaufgabe a): Die Methode istDuplikat gibt true zurück, wenn neueRechnung als Duplikat in vorhandeneRechnungen existiert (rechnungsnummer, lieferant und datum identisch), ansonsten false.</i></p><p>b) In einem weiteren Schritt soll die Rechnung mit der Methode <code><b>verarbeiteRechnung</b></code> inhaltlich auf Korrektheit geprüft und das Ergebnis als Protokoll-String zurückgegeben werden.</p><p>Das Protokoll soll folgende Struktur haben:</p><pre>„&lt;rechnungsnummer&gt; | &lt;lieferant&gt; | &lt;verarbeitungsdatum&gt; | &lt;status&gt; | &lt;meldung&gt;“</pre><p>Beispiel-Protokoll:</p><pre>...\nR2026-60785 | Pet Solutions GmbH | 2026-10-22 | DUPLIKAT | Rechnung existiert bereits\n407-04-2026 | Hund &amp; Co. | 2026-10-22 | POSITION | Fehler in Position: Transportbox\nR1307.09.26 | Cats n Dogs | 2026-10-22 | OK | Rechnung ist korrekt\n081326-2349 | Feather Works | 2026-10-22 | NETTO | Fehler in Nettosumme\n...</pre><p>Tabelle Statuswerte:</p><table><tr><th><code>&lt;status&gt;</code></th><th><code>&lt;meldung&gt;</code></th></tr><tr><td>OK</td><td>Rechnung ist korrekt</td></tr><tr><td>DUPLIKAT</td><td>Rechnung existiert bereits</td></tr><tr><td>POSITION</td><td>Fehler in Position: <code>&lt;bezeichnung&gt;</code></td></tr><tr><td>NETTO</td><td>Fehler in Nettosumme</td></tr></table><p><b>Formulieren Sie auf Seite 5 einen <code>Algorithmus in Pseudocode</code>, der:</b></p><ol><li><b>eine Duplikatprüfung mit der Methode <code>istDuplikat</code> durchführt,</b></li><li><b>jede Rechnungsposition rechnerisch überprüft,</b></li><li><b>alle Positionen aufsummiert,</b></li><li><b>die Nettosumme rechnerisch überprüft,</b></li><li><b>bei einem gefundenen Fehler abbricht,</b></li><li><b>in jedem Fall als Ergebnis ein Protokoll als String zurückgibt.</b></li></ol><p>Hinweis: Die Funktion <code><b>holeSystemdatum()</b></code> liefert das aktuelle Systemdatum.</p><pre>funktion verarbeiteRechnung(neueRechnung: Rechnung,\n                            vorhandeneRechnungen: Liste&lt;Rechnung&gt;): String</pre>",
+     "loesung": "<pre>funktion verarbeiteRechnung(neueRechnung: Rechnung,\n                            vorhandeneRechnungen: Liste&lt;Rechnung&gt;): String\n\n    aktDatum: Date = holeSystemdatum()\n    protokoll: String = neueRechnung.rechnungsnummer + \" | \" +\n                        neueRechnung.lieferant + \" | \" + aktDatum + \" | \"\n\n    // Duplikatprüfung\n    if (istDuplikat(neueRechnung, vorhandeneRechnungen))\n       return protokoll + \"DUPLIKAT\" + \" | Rechnung existiert bereits\"\n\n    // Positionsprüfung\n    berechneteNettosumme: Decimal = 0\n    foreach (position: Position in neueRechnung.positionen)\n       berechneterPreis: Decimal = position.stueckzahl * position.einzelpreisNetto\n       if (berechneterPreis != position.positionspreisNetto)\n           return protokoll + \"POSITION\" + \" | Fehler in Position: \" +\n                  position.bezeichnung\n       berechneteNettosumme = berechneteNettosumme + berechneterPreis\n\n    // Nettosummenprüfung\n    if (berechneteNettosumme != neueRechnung.nettoSumme)\n       return protokoll + \"NETTO\" + \" | Fehler in Nettosumme\"\n\n    // Erfolgsfall\n    return protokoll + \"OK\" + \" | Rechnung ist korrekt\"\n\n//end funktion</pre>",
+     "hinweis": "Andere korrekte Lösungen sind ebenfalls als richtig zu werten! Duplikatprüfung (2 Punkte): Aufruf istDuplikat 1, Auswertung (if) 1. Positionsprüfung (6 Punkte): Schleife über Positionen 2, Berechnung stueckzahl * einzelpreisNetto 2, Auswertung (if) 1, Fehlerbehandlung mit return 1. Nettosummenprüfung (4 Punkte): Aufsummierung aller Positionen 2, Auswertung (if) 1, Fehlerbehandlung mit return 1. Rückgabewert &amp; Status (6 Punkte): Status überall korrekt gesetzt 2, Strukturierter Protokoll-String 4.",
+     "pruefpunkte": [
+      {
+       "text": "Duplikatprüfung: Aufruf istDuplikat",
+       "punkte": 1
+      },
+      {
+       "text": "Duplikatprüfung: Auswertung (if)",
+       "punkte": 1
+      },
+      {
+       "text": "Positionsprüfung: Schleife über Positionen",
+       "punkte": 2
+      },
+      {
+       "text": "Positionsprüfung: Berechnung stueckzahl * einzelpreisNetto",
+       "punkte": 2
+      },
+      {
+       "text": "Positionsprüfung: Auswertung (if)",
+       "punkte": 1
+      },
+      {
+       "text": "Positionsprüfung: Fehlerbehandlung mit return",
+       "punkte": 1
+      },
+      {
+       "text": "Nettosummenprüfung: Aufsummierung aller Positionen",
+       "punkte": 2
+      },
+      {
+       "text": "Nettosummenprüfung: Auswertung (if)",
+       "punkte": 1
+      },
+      {
+       "text": "Nettosummenprüfung: Fehlerbehandlung mit return",
+       "punkte": 1
+      },
+      {
+       "text": "Rückgabewert & Status: Status überall korrekt gesetzt",
+       "punkte": 2
+      },
+      {
+       "text": "Rückgabewert & Status: Strukturierter Protokoll-String",
+       "punkte": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "titel": "UML-Klassendiagramm Bestellwesen, Skonto-Strategie",
+   "punkte": 25,
+   "themen": [
+    "UML",
+    "Programmierung/OOP"
+   ],
+   "text": "<p>Die Digitalisierung des Bestellwesens der AMAG GmbH soll mit einer objektorientierten Software umgesetzt werden.</p>",
+   "teile": [
+    {
+     "nr": "aa",
+     "punkte": 13,
+     "eingabe": "zeichnen",
+     "beleg": [
+      "klasse"
+     ],
+     "text": "<p>a) Folgender Auszug aus dem Pflichtenheft liegt vor:</p><ul><li>Jede „Bestellposition“ enthält ein bestimmtes Produkt und die zugehörige Menge.</li><li>Produkt und Menge werden beim Anlegen einer Bestellposition festgelegt und können abgefragt werden.</li><li>Eine „Bestellung“ hat einen Lieferanten und eine Liste mit Bestellpositionen.</li><li>Der Lieferant einer Bestellung wird beim Anlegen der Bestellung festgelegt und kann abgefragt werden.</li><li>Jede Bestellung hat eine Methode „addPosition“, mit der eine neue Bestellposition zur Liste hinzugefügt werden kann.</li><li>Jede Bestellung hat eine weitere Methode „berechneGesamtpreis“, die den Gesamtpreis der Bestellung errechnet und zurückgibt.</li></ul><p><b>aa) Ergänzen Sie das UML-Klassendiagramm auf der gegenüberliegenden Seite entsprechend den Anforderungen.</b></p><p><b>Hinweis:</b> Achten Sie auf die Vollständigkeit der UML-Syntax (siehe Belegsatz). Die Klasse Lieferant muss nicht mit weiteren Details modelliert werden.</p><p><b>UML-Klassendiagramm</b></p><img data-bild=\"w26-ga2-2aa\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Produkt</th></tr><tr><td>- bezeichnung : String<br>- preis : double</td></tr><tr><td>+ Produkt(bezeichnung : String, preis : double)<br>+ getBezeichnung() : String<br>+ getPreis() : double</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Produkt (1) und BestellPosition (*), Raute bei BestellPosition; die Klassen BestellPosition und Bestellung mit leeren Feldern für Attribute und Methoden; die Klasse Lieferant.</i></p>",
+     "loesung": "<img data-bild=\"w26-ga2-2aa-l\"><p>In Worten:</p><ul><li><b>Produkt</b> (vorgegeben): - bezeichnung : String, - preis : double; + Produkt(String, double), + getBezeichnung() : String, + getPreis() : double</li><li><b>BestellPosition</b>: - produkt : Produkt, - menge : int; + Bestellposition(Produkt, int), + getProdukt() : Produkt, + getMenge() : int</li><li><b>Bestellung</b>: - lieferant : Lieferant, - positionen : List&lt;BestellPosition&gt;; + Bestellung(Lieferant), + getLieferant() : Lieferant, + addPosition(BestellPosition) : void, + berechneGesamtpreis() : double</li><li><b>Lieferant</b>: ohne weitere Details</li><li>Produkt (1) — BestellPosition (*): Aggregation, leere Raute bei BestellPosition (vorgegeben)</li><li>BestellPosition (*) — Bestellung (1): Komposition, gefüllte Raute bei Bestellung</li><li>Lieferant (1) — Bestellung (*): Aggregation, leere Raute bei Bestellung</li></ul><p><i>Anmerkung: Im Lösungsdiagramm steht der Konstruktor als „Bestellposition(Produkt, int)“ (kleines p) und die Methode als „addPosition(BestellPosition) : void“. Aufgabe ac) und ihre Lösung verwenden dagegen addPosition(Produkt p, int menge).</i></p>",
+     "hinweis": "Komposition mit Kardinalitäten zwischen Bestellung und Bestellposition 1 Punkt. Aggregation oder Assoziation zwischen Bestellung und Lieferant 1 Punkt. Je 1 Punkt für Attribute und Methoden mit Datentypen und Sichtbarkeiten -&gt; 11 Punkte.",
+     "pruefpunkte": [
+      {
+       "text": "Komposition mit Kardinalitäten zwischen Bestellung und BestellPosition",
+       "punkte": 1
+      },
+      {
+       "text": "Aggregation oder Assoziation zwischen Bestellung und Lieferant",
+       "punkte": 1
+      },
+      {
+       "text": "BestellPosition: Attribute produkt und menge mit Datentyp und Sichtbarkeit (je 1)",
+       "punkte": 2
+      },
+      {
+       "text": "BestellPosition: Konstruktor, getProdukt(), getMenge() (je 1)",
+       "punkte": 3
+      },
+      {
+       "text": "Bestellung: Attribute lieferant und positionen mit Datentyp und Sichtbarkeit (je 1)",
+       "punkte": 2
+      },
+      {
+       "text": "Bestellung: Konstruktor, getLieferant(), addPosition(), berechneGesamtpreis() (je 1)",
+       "punkte": 4
+      }
+     ]
+    },
+    {
+     "nr": "ab",
+     "punkte": 2,
+     "eingabe": "code",
+     "text": "<p>a) Folgender Auszug aus dem Pflichtenheft liegt vor:</p><ul><li>Jede „Bestellposition“ enthält ein bestimmtes Produkt und die zugehörige Menge.</li><li>Produkt und Menge werden beim Anlegen einer Bestellposition festgelegt und können abgefragt werden.</li><li>Eine „Bestellung“ hat einen Lieferanten und eine Liste mit Bestellpositionen.</li><li>Der Lieferant einer Bestellung wird beim Anlegen der Bestellung festgelegt und kann abgefragt werden.</li><li>Jede Bestellung hat eine Methode „addPosition“, mit der eine neue Bestellposition zur Liste hinzugefügt werden kann.</li><li>Jede Bestellung hat eine weitere Methode „berechneGesamtpreis“, die den Gesamtpreis der Bestellung errechnet und zurückgibt.</li></ul><p><b>ab) Schreiben Sie in Pseudocode den Konstruktor der Klasse Bestellung.</b></p><p><b>Hinweis:</b> Der Konstruktor legt auch eine leere Liste für die Bestellpositionen an.</p>",
+     "loesung": "<pre>public Bestellung(Lieferant lief) {\n     this.lieferant = lief;\n     this.positionen = new List&lt;BestellPosition&gt;();\n}</pre>",
+     "hinweis": "Die Lösungshinweise nennen keine Punkteaufteilung. Bausteine: Lieferant als Parameter übernehmen und speichern, leere Liste für die Bestellpositionen anlegen.",
+     "anlagen": [
+      {
+       "titel": "UML-Klassendiagramm (Vorlage zu aa)",
+       "html": "<img data-bild=\"w26-ga2-2aa\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Produkt</th></tr><tr><td>- bezeichnung : String<br>- preis : double</td></tr><tr><td>+ Produkt(bezeichnung : String, preis : double)<br>+ getBezeichnung() : String<br>+ getPreis() : double</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Produkt (1) und BestellPosition (*), Raute bei BestellPosition; die Klassen BestellPosition und Bestellung mit leeren Feldern für Attribute und Methoden; die Klasse Lieferant.</i></p>"
+      }
+     ]
+    },
+    {
+     "nr": "ac",
+     "punkte": 2,
+     "eingabe": "code",
+     "text": "<p>a) Folgender Auszug aus dem Pflichtenheft liegt vor:</p><ul><li>Jede „Bestellposition“ enthält ein bestimmtes Produkt und die zugehörige Menge.</li><li>Produkt und Menge werden beim Anlegen einer Bestellposition festgelegt und können abgefragt werden.</li><li>Eine „Bestellung“ hat einen Lieferanten und eine Liste mit Bestellpositionen.</li><li>Der Lieferant einer Bestellung wird beim Anlegen der Bestellung festgelegt und kann abgefragt werden.</li><li>Jede Bestellung hat eine Methode „addPosition“, mit der eine neue Bestellposition zur Liste hinzugefügt werden kann.</li><li>Jede Bestellung hat eine weitere Methode „berechneGesamtpreis“, die den Gesamtpreis der Bestellung errechnet und zurückgibt.</li></ul><p><b>ac) Vervollständigen Sie in Pseudocode die Methode „addPosition“ der Klasse Bestellung.</b></p><pre>public void addPosition(Produkt p, int menge) {\n\n     …\n\n}</pre>",
+     "loesung": "<pre>public void addPosition(Produkt p, int menge) {\n     positionen.add(new BestellPosition(p, menge));\n}</pre>",
+     "hinweis": "Die Lösungshinweise nennen keine Punkteaufteilung. Bausteine: neue BestellPosition aus Produkt und Menge erzeugen und der Liste hinzufügen.",
+     "anlagen": [
+      {
+       "titel": "UML-Klassendiagramm (Vorlage zu aa)",
+       "html": "<img data-bild=\"w26-ga2-2aa\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Produkt</th></tr><tr><td>- bezeichnung : String<br>- preis : double</td></tr><tr><td>+ Produkt(bezeichnung : String, preis : double)<br>+ getBezeichnung() : String<br>+ getPreis() : double</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Produkt (1) und BestellPosition (*), Raute bei BestellPosition; die Klassen BestellPosition und Bestellung mit leeren Feldern für Attribute und Methoden; die Klasse Lieferant.</i></p>"
+      }
+     ]
+    },
+    {
+     "nr": "ba",
+     "punkte": 4,
+     "eingabe": "zeichnen",
+     "beleg": [
+      "klasse"
+     ],
+     "text": "<p>b) Einige der Lieferanten der AMAG GmbH gewähren einen prozentualen Preisnachlass (Skonto), wenn die Bezahlung einer Bestellung innerhalb einer bestimmten Frist erfolgt.</p><p>Das Pflichtenheft wird um folgende Punkte erweitert:</p><ul><li>Die Methode zur Berechnung des Zahlpreises (Gesamtpreis - Skonto) soll flexibel eingebunden werden.</li><li>Jeder „Lieferant“ erhält eine Referenz auf die Schnittstelle „SkontoStrategie“, welche durch die Klassen „OhneSkonto“ und „MitSkonto“ mit den jeweiligen Algorithmen zur Zahlpreisermittlung realisiert wird.</li></ul><p><b>ba) Vervollständigen Sie das folgende UML-Klassendiagramm den Anforderungen entsprechend.</b></p><img data-bild=\"w26-ga2-2ba\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Lieferant</th></tr><tr><td>- name : String<br>- skontoStrategie : SkontoStrategie</td></tr><tr><td>+ Lieferant(name : String, s : SkontoStrategie)<br>+ getName() : String<br>+ getSkontoStrategie() : SkontoStrategie<br>+ setSkontoStrategie(s : SkontoStrategie) : void</td></tr></table><table><tr><th><i>SkontoStrategie</i></th></tr><tr><td></td></tr><tr><td>+ berechneZahlpreis(b : Bestellung) : double</td></tr></table><table><tr><th>OhneSkonto</th></tr><tr><td></td></tr><tr><td></td></tr></table><table><tr><th>MitSkonto</th></tr><tr><td>+ skontoProzent : double</td></tr><tr><td>+ MitSkonto(sP : double)</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Lieferant und SkontoStrategie, Raute bei Lieferant. Zwischen SkontoStrategie, OhneSkonto und MitSkonto ist nichts eingezeichnet.</i></p>",
+     "loesung": "<img data-bild=\"w26-ga2-2ba-l\"><p>In Worten:</p><ul><li><b>SkontoStrategie</b> erhält den Stereotyp &lt;&lt;interface&gt;&gt;; + berechneZahlpreis(Bestellung) : double</li><li><b>OhneSkonto</b> und <b>MitSkonto</b> implementieren die Schnittstelle SkontoStrategie: gestrichelte Linie mit geschlossener, leerer Pfeilspitze (Dreieck) bei SkontoStrategie</li><li><b>OhneSkonto</b>: + berechneZahlpreis(Bestellung) : double</li><li><b>MitSkonto</b>: + skontoProzent : double; + MitSkonto(double), + berechneZahlpreis(Bestellung) : double</li><li><b>Lieferant</b> (vorgegeben): - name : String, - skontoStrategie : SkontoStrategie; + Lieferant(String, SkontoStrategie), + getName() : String, + getSkontoStrategie() : SkontoStrategie, + setSkontoStrategie(SkontoStrategie) : void; Aggregation zu SkontoStrategie, Raute bei Lieferant</li></ul>",
+     "hinweis": "1 Punkt für &lt;&lt;interface&gt;&gt;. 1 Punkte für Implementierung. 2 Punkte für implementierte Methoden.",
+     "pruefpunkte": [
+      {
+       "text": "<<interface>> bei SkontoStrategie",
+       "punkte": 1
+      },
+      {
+       "text": "Implementierung: OhneSkonto und MitSkonto realisieren SkontoStrategie",
+       "punkte": 1
+      },
+      {
+       "text": "implementierte Methode berechneZahlpreis(Bestellung) : double in OhneSkonto und MitSkonto",
+       "punkte": 2
+      }
+     ]
+    },
+    {
+     "nr": "bb",
+     "punkte": 2,
+     "eingabe": "code",
+     "text": "<p>b) Einige der Lieferanten der AMAG GmbH gewähren einen prozentualen Preisnachlass (Skonto), wenn die Bezahlung einer Bestellung innerhalb einer bestimmten Frist erfolgt.</p><p>Das Pflichtenheft wird um folgende Punkte erweitert:</p><ul><li>Die Methode zur Berechnung des Zahlpreises (Gesamtpreis - Skonto) soll flexibel eingebunden werden.</li><li>Jeder „Lieferant“ erhält eine Referenz auf die Schnittstelle „SkontoStrategie“, welche durch die Klassen „OhneSkonto“ und „MitSkonto“ mit den jeweiligen Algorithmen zur Zahlpreisermittlung realisiert wird.</li></ul><p><b>bb) Instanziieren Sie in Pseudocode den Lieferanten „lief01“ mit dem Namen „Pet’s Delicious“, der 3 % Skonto gewährt.</b></p>",
+     "loesung": "<pre>Lieferant lief01 = new Lieferant(\"Pet's Delicious\", new MitSkonto(3));</pre>",
+     "hinweis": "Die Lösungshinweise nennen keine Punkteaufteilung. Bausteine: Objekt lief01 vom Typ Lieferant mit Name und new MitSkonto(3) erzeugen.",
+     "anlagen": [
+      {
+       "titel": "UML-Klassendiagramm Lieferant / SkontoStrategie (Vorlage zu ba)",
+       "html": "<img data-bild=\"w26-ga2-2ba\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Lieferant</th></tr><tr><td>- name : String<br>- skontoStrategie : SkontoStrategie</td></tr><tr><td>+ Lieferant(name : String, s : SkontoStrategie)<br>+ getName() : String<br>+ getSkontoStrategie() : SkontoStrategie<br>+ setSkontoStrategie(s : SkontoStrategie) : void</td></tr></table><table><tr><th><i>SkontoStrategie</i></th></tr><tr><td></td></tr><tr><td>+ berechneZahlpreis(b : Bestellung) : double</td></tr></table><table><tr><th>OhneSkonto</th></tr><tr><td></td></tr><tr><td></td></tr></table><table><tr><th>MitSkonto</th></tr><tr><td>+ skontoProzent : double</td></tr><tr><td>+ MitSkonto(sP : double)</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Lieferant und SkontoStrategie, Raute bei Lieferant. Zwischen SkontoStrategie, OhneSkonto und MitSkonto ist nichts eingezeichnet.</i></p>"
+      }
+     ]
+    },
+    {
+     "nr": "bc",
+     "punkte": 2,
+     "eingabe": "code",
+     "text": "<p>b) Einige der Lieferanten der AMAG GmbH gewähren einen prozentualen Preisnachlass (Skonto), wenn die Bezahlung einer Bestellung innerhalb einer bestimmten Frist erfolgt.</p><p>Das Pflichtenheft wird um folgende Punkte erweitert:</p><ul><li>Die Methode zur Berechnung des Zahlpreises (Gesamtpreis - Skonto) soll flexibel eingebunden werden.</li><li>Jeder „Lieferant“ erhält eine Referenz auf die Schnittstelle „SkontoStrategie“, welche durch die Klassen „OhneSkonto“ und „MitSkonto“ mit den jeweiligen Algorithmen zur Zahlpreisermittlung realisiert wird.</li></ul><p>bc) Der Lieferant der Bestellung „best01“ ändert seine Kontostrategie auf 5 % Skonto.</p><p><b>Erstellen Sie den entsprechenden Methodenaufruf.</b></p>",
+     "loesung": "<pre>best01.getLieferant().setSkontoStrategie(new MitSkonto(5));</pre><p><i>Anmerkung: Im Aufgabentext steht „Kontostrategie“ – gemeint ist die Skontostrategie.</i></p>",
+     "hinweis": "Die Lösungshinweise nennen keine Punkteaufteilung. Bausteine: Lieferant über best01.getLieferant() holen, setSkontoStrategie mit new MitSkonto(5) aufrufen.",
+     "anlagen": [
+      {
+       "titel": "UML-Klassendiagramm Lieferant / SkontoStrategie (Vorlage zu ba)",
+       "html": "<img data-bild=\"w26-ga2-2ba\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Lieferant</th></tr><tr><td>- name : String<br>- skontoStrategie : SkontoStrategie</td></tr><tr><td>+ Lieferant(name : String, s : SkontoStrategie)<br>+ getName() : String<br>+ getSkontoStrategie() : SkontoStrategie<br>+ setSkontoStrategie(s : SkontoStrategie) : void</td></tr></table><table><tr><th><i>SkontoStrategie</i></th></tr><tr><td></td></tr><tr><td>+ berechneZahlpreis(b : Bestellung) : double</td></tr></table><table><tr><th>OhneSkonto</th></tr><tr><td></td></tr><tr><td></td></tr></table><table><tr><th>MitSkonto</th></tr><tr><td>+ skontoProzent : double</td></tr><tr><td>+ MitSkonto(sP : double)</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Lieferant und SkontoStrategie, Raute bei Lieferant. Zwischen SkontoStrategie, OhneSkonto und MitSkonto ist nichts eingezeichnet.</i></p>"
+      },
+      {
+       "titel": "Auszug aus dem Pflichtenheft (Teil a) und UML-Klassendiagramm",
+       "html": "<p>Die Digitalisierung des Bestellwesens der AMAG GmbH soll mit einer objektorientierten Software umgesetzt werden.</p><p>a) Folgender Auszug aus dem Pflichtenheft liegt vor:</p><ul><li>Jede „Bestellposition“ enthält ein bestimmtes Produkt und die zugehörige Menge.</li><li>Produkt und Menge werden beim Anlegen einer Bestellposition festgelegt und können abgefragt werden.</li><li>Eine „Bestellung“ hat einen Lieferanten und eine Liste mit Bestellpositionen.</li><li>Der Lieferant einer Bestellung wird beim Anlegen der Bestellung festgelegt und kann abgefragt werden.</li><li>Jede Bestellung hat eine Methode „addPosition“, mit der eine neue Bestellposition zur Liste hinzugefügt werden kann.</li><li>Jede Bestellung hat eine weitere Methode „berechneGesamtpreis“, die den Gesamtpreis der Bestellung errechnet und zurückgibt.</li></ul><img data-bild=\"w26-ga2-2aa\"><p><i>Vorgedruckt im Diagramm (als Text):</i></p><table><tr><th>Produkt</th></tr><tr><td>- bezeichnung : String<br>- preis : double</td></tr><tr><td>+ Produkt(bezeichnung : String, preis : double)<br>+ getBezeichnung() : String<br>+ getPreis() : double</td></tr></table><p><i>Außerdem vorgedruckt: Aggregation zwischen Produkt (1) und BestellPosition (*), Raute bei BestellPosition; die Klassen BestellPosition und Bestellung mit leeren Feldern für Attribute und Methoden; die Klasse Lieferant.</i></p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "titel": "Testprotokoll und Fehlersuche: PDF-Validierung",
+   "punkte": 20,
+   "themen": [
+    "Qualität & Test"
+   ],
+   "text": "<p>Im Rahmen des Projektes „Einführung E-Procurement“ wurde eine Methode entwickelt, welche beim Upload gescannter PDF-Unterlagen (z. B. Rechnungen) eingesetzt wird. Die Methode soll die Validität einer PDF-Datei prüfen.</p>",
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 14,
+     "eingabe": {
+      "zeilen": [
+       "Testfall 1: -1 KB, Version 1.7, lesbar ja — erwartet / Testergebnis",
+       "Testfall 2: 2 KB, Version 1.7, lesbar ja — erwartet / Testergebnis",
+       "Testfall 3: 3 KB, Version 1.7, lesbar ja — erwartet / Testergebnis",
+       "Testfall 4: 10001 KB, Version 1.7, lesbar ja — erwartet / Testergebnis",
+       "Testfall 5: 10000 KB, Version 1.7, lesbar ja — erwartet / Testergebnis",
+       "Testfall 6: 450 KB, Version 1.3, lesbar ja — erwartet / Testergebnis",
+       "Testfall 7: 450 KB, Version 1.7, lesbar nein — erwartet / Testergebnis"
+      ]
+     },
+     "text": "<p>Gegeben sind folgende funktionale Anforderungen:</p><ol><li>Prüfung der Dateigröße:<ul><li>Die Methode erhält als Parameter die PDF-Datei (pdfFile) sowie die maximal zulässige Dateigröße in KB (maxSizeKB).</li><li>Die Methode soll <b>false</b> zurückgeben, wenn die Dateigröße kleiner als 3 KB oder größer als die maximal erlaubte Größe ist, ansonsten <b>true</b>.</li></ul></li><li>Prüfung der PDF-Version:<ul><li>Als weiterer Parameter wird der Methode ein Array der erlaubten PDF-Versionen übergeben (z. B. 1.6, 1.7). Die Methode soll <b>true</b> zurückgeben, wenn die PDF-Version der Datei mit einer der erlaubten Versionen übereinstimmt, ansonsten <b>false</b>.</li></ul></li><li>Prüfung der Lesbarkeit:<ul><li>Die Methode soll <b>false</b> zurückgeben, wenn die PDF-Datei beschädigt oder nicht lesbar ist.</li></ul></li></ol><p>Ihnen liegt folgender Quellcode der implementierten Methode vor.</p><pre>1  boolean isPDFDocumentValid(File pdfFile, int maxSizeKB, double[] allowedVersions) {\n2        long fileSizeKB = pdfFile.lengthlnKB() / 1000;\n3        if (fileSizeKB &lt; 3 || fileSizeKB &gt; maxSizeKB) {\n4            return false;\n5        }\n6\n7        try (PDFDocument document = PDFDocument.load(pdfFile)) {\n8            double version = document.getVersion();\n9            boolean versionAllowed = false;\n10           for (double av : allowedVersions) {\n11                if (version == av) {\n12                    versionAllowed = true;\n13                    break;\n14                }\n15           }\n16           if (versionAllowed) {\n17                return false;\n18           }\n19       } catch (IOException e) {\n20           return true;\n21       }\n22       return true;\n23 }</pre><p><b>a) Füllen Sie basierend auf den funktionalen Anforderungen, dem vorliegenden Quellcode und den nachfolgenden Testdaten das Testprotokoll aus.</b></p><p>Testdaten:<br>double[ ] allowedVersions = {1.4, 1.5, 1.6, 1.7}<br>int maxSizeKB = 10000</p><p>Testprotokoll:</p><table><tr><th>Testfall</th><th>Dateigröße in KB</th><th>PDF-Version</th><th>gültige/lesbare PDF-Datei</th><th>erwartetes Ergebnis</th><th>Testergebnis</th></tr><tr><td>1</td><td>-1</td><td>1.7</td><td>ja</td><td></td><td></td></tr><tr><td>2</td><td>2</td><td>1.7</td><td>ja</td><td></td><td></td></tr><tr><td>3</td><td>3</td><td>1.7</td><td>ja</td><td></td><td></td></tr><tr><td>4</td><td>10001</td><td>1.7</td><td>ja</td><td></td><td></td></tr><tr><td>5</td><td>10000</td><td>1.7</td><td>ja</td><td></td><td></td></tr><tr><td>6</td><td>450</td><td>1.3</td><td>ja</td><td></td><td></td></tr><tr><td>7</td><td>450</td><td>1.7</td><td>nein</td><td></td><td></td></tr></table>",
+     "loesung": "<table><tr><th>Testfall</th><th>Dateigröße</th><th>PDF-Version</th><th>gültige/lesbare PDF-Datei</th><th>erwartetes Ergebnis</th><th>Testergebnis</th></tr><tr><td>1</td><td>-1</td><td>1.7</td><td>ja</td><td>false</td><td>false</td></tr><tr><td>2</td><td>2</td><td>1.7</td><td>ja</td><td>false</td><td>false</td></tr><tr><td>3</td><td>3</td><td>1.7</td><td>ja</td><td>true</td><td>false</td></tr><tr><td>4</td><td>10001</td><td>1.7</td><td>ja</td><td>false</td><td>false</td></tr><tr><td>5</td><td>10000</td><td>1.7</td><td>ja</td><td>true</td><td>false</td></tr><tr><td>6</td><td>450</td><td>1.3</td><td>ja</td><td>false</td><td>true</td></tr><tr><td>7</td><td>450</td><td>1.7</td><td>nein</td><td>false</td><td>true</td></tr></table><p><i>Anmerkung: In Zeile 2 des Quellcodes ist im Aufgabenblatt „lengthlnKB()“ gedruckt (kleines l statt großem I) – gemeint ist offenbar lengthInKB().</i></p><p><i>Anmerkung: Die Lösungshinweise setzen die Spalte „Dateigröße in KB“ direkt als fileSizeKB ein. Rechnet man Zeile 2 wörtlich (Division „/ 1000“), wäre fileSizeKB bei den Testfällen 6 und 7 kleiner als 3 (450 / 1000) und das Testergebnis false; die Lösungshinweise nennen dort true und führen Zeile 2 in Teilaufgabe b) nicht als Fehler auf.</i></p>",
+     "hinweis": "Die Lösungshinweise nennen keine Punkteaufteilung. Naheliegend: je Testfall 2 Punkte (erwartetes Ergebnis und Testergebnis je 1 Punkt)."
+    },
+    {
+     "nr": "b",
+     "punkte": 6,
+     "eingabe": {
+      "zeilen": [
+       "1. Fehler: Zeilennummer und Korrektur",
+       "2. Fehler: Zeilennummer und Korrektur"
+      ]
+     },
+     "text": "<p><i>Die funktionalen Anforderungen und der Quellcode stehen in der Anlage.</i></p><p>b) Der gegebene Quellcode enthält zwei logische Fehler, welche dazu führen, dass die Methode in bestimmten Fällen falsche Ergebnisse zurückgibt.</p><p><b>Nennen Sie die Zeilennummern, in denen die logischen Fehler auftreten und korrigieren Sie den Quellcode dieser Zeilen, sodass er den funktionalen Anforderungen entspricht.</b></p><table><tr><th>Zeilennummer</th><th>Korrektur</th></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>",
+     "loesung": "<table><tr><th>Zeilennummer</th><th>Korrektur</th></tr><tr><td>16</td><td><code>if (!versionAllowed) {</code> oder <code>if (versionAllowed == false) {</code></td></tr><tr><td>20</td><td><code>return false;</code></td></tr></table>",
+     "hinweis": "Jeweils 1 Punkt für die Zeilennummer und 2 Punkte für die Korrektur.",
+     "pruefpunkte": [
+      {
+       "text": "Zeilennummer 16 genannt",
+       "punkte": 1
+      },
+      {
+       "text": "Korrektur Zeile 16: if (!versionAllowed) {",
+       "punkte": 2
+      },
+      {
+       "text": "Zeilennummer 20 genannt",
+       "punkte": 1
+      },
+      {
+       "text": "Korrektur Zeile 20: return false;",
+       "punkte": 2
+      }
+     ],
+     "anlagen": [
+      {
+       "titel": "Funktionale Anforderungen, Quellcode isPDFDocumentValid und Testdaten",
+       "html": "<p>Im Rahmen des Projektes „Einführung E-Procurement“ wurde eine Methode entwickelt, welche beim Upload gescannter PDF-Unterlagen (z. B. Rechnungen) eingesetzt wird. Die Methode soll die Validität einer PDF-Datei prüfen.</p><p>Gegeben sind folgende funktionale Anforderungen:</p><ol><li>Prüfung der Dateigröße:<ul><li>Die Methode erhält als Parameter die PDF-Datei (pdfFile) sowie die maximal zulässige Dateigröße in KB (maxSizeKB).</li><li>Die Methode soll <b>false</b> zurückgeben, wenn die Dateigröße kleiner als 3 KB oder größer als die maximal erlaubte Größe ist, ansonsten <b>true</b>.</li></ul></li><li>Prüfung der PDF-Version:<ul><li>Als weiterer Parameter wird der Methode ein Array der erlaubten PDF-Versionen übergeben (z. B. 1.6, 1.7). Die Methode soll <b>true</b> zurückgeben, wenn die PDF-Version der Datei mit einer der erlaubten Versionen übereinstimmt, ansonsten <b>false</b>.</li></ul></li><li>Prüfung der Lesbarkeit:<ul><li>Die Methode soll <b>false</b> zurückgeben, wenn die PDF-Datei beschädigt oder nicht lesbar ist.</li></ul></li></ol><p>Ihnen liegt folgender Quellcode der implementierten Methode vor.</p><pre>1  boolean isPDFDocumentValid(File pdfFile, int maxSizeKB, double[] allowedVersions) {\n2        long fileSizeKB = pdfFile.lengthlnKB() / 1000;\n3        if (fileSizeKB &lt; 3 || fileSizeKB &gt; maxSizeKB) {\n4            return false;\n5        }\n6\n7        try (PDFDocument document = PDFDocument.load(pdfFile)) {\n8            double version = document.getVersion();\n9            boolean versionAllowed = false;\n10           for (double av : allowedVersions) {\n11                if (version == av) {\n12                    versionAllowed = true;\n13                    break;\n14                }\n15           }\n16           if (versionAllowed) {\n17                return false;\n18           }\n19       } catch (IOException e) {\n20           return true;\n21       }\n22       return true;\n23 }</pre><p>Testdaten (aus Teilaufgabe a):<br>double[ ] allowedVersions = {1.4, 1.5, 1.6, 1.7}<br>int maxSizeKB = 10000</p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "titel": "Datenmodell Bestellungen (Krähenfußnotation), SQL für den Webshop",
+   "punkte": 29,
+   "themen": [
+    "Datenbank",
+    "SQL"
+   ],
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 13,
+     "eingabe": "zeichnen",
+     "text": "<p>a) Sie arbeiten an der Entwicklung der Datenbankverwaltung für den Großwarenhandel mit.</p><p>Der in Krähenfußnotation abgebildete Teil der relationalen Datenbank für den Großwarenhandel mit Waren für Haustiere wurde bereits implementiert.</p><ul><li>Die Lieferanten der AMAG GmbH sind Großhandelsunternehmen.</li><li>Die Kunden sind Privatpersonen, deren Adresse für den Versand gespeichert wird.</li><li>Die Kunden können mehrere Artikel gleichzeitig bestellen. Da der Listenpreis immer nur den aktuellen Preis, zu dem die AMAG GmbH anbietet, wiedergibt, muss der vertraglich vereinbarte Verkaufspreis auf jeden Fall festgehalten werden.</li></ul><p>Gefordert sind Tabellen, Beziehungen einschließlich Primär- und Fremdschlüsselkennzeichnung und sinnvolle Attribute für die Verwaltung der Bestellung, sodass hinterher eine Rechnung erstellt werden kann. Ihre Ergänzung soll der 3. Normalform genügen und auch keine überflüssigen IDs enthalten, wenn zusammengesetzte Primärschlüssel möglich sind.</p><p><b>Ergänzen Sie den Entwurf auf der gegenüberliegenden Seite um die notwendigen Tabellen und Beziehungen für die Verwaltung der Bestellungen der Kunden.</b></p><p>Auch Lösungen in anderen Schreibweisen sind zulässig, solange Beziehungen und Kardinalitäten klar erkennbar sind.</p><img data-bild=\"w26-ga2-4a\"><p><b>Legende Krähenfußnotation</b></p><table><tr><td>Linienende mit Kreis und Krähenfuß</td><td>beliebig viele</td><td>( 0 ... N )</td></tr><tr><td>Linienende mit Strich und Krähenfuß</td><td>mindestens ein</td><td>( 1 ... N )</td></tr><tr><td>Linienende mit zwei Strichen</td><td>genau ein</td><td>( 1 )</td></tr></table><p><i>Tabellen und Spalten des Modells (als Text; Primärschlüssel unterstrichen):</i></p><table><tr><th>Tabelle</th><th>Schlüssel</th><th>Spalte</th></tr><tr><td rowspan=\"5\">Artikel</td><td>PK</td><td><u>AID</u></td></tr><tr><td></td><td>Artikelname</td></tr><tr><td>FK</td><td>Warengruppe</td></tr><tr><td></td><td>Lagerbestand</td></tr><tr><td></td><td>Listenpreis</td></tr><tr><td rowspan=\"2\">Warengruppe</td><td>PK</td><td><u>WGID</u></td></tr><tr><td></td><td>WGName</td></tr><tr><td rowspan=\"2\">EignungFuerTier</td><td>PK,FK1</td><td><u>TID</u></td></tr><tr><td>PK,FK2</td><td><u>AID</u></td></tr><tr><td rowspan=\"2\">Tier</td><td>PK</td><td><u>TID</u></td></tr><tr><td></td><td>Tierart</td></tr><tr><td rowspan=\"4\">Angebot</td><td>PK,FK1</td><td><u>AID</u></td></tr><tr><td>PK,FK2</td><td><u>LID</u></td></tr><tr><td></td><td>Angebotspreis</td></tr><tr><td></td><td>bisDatum</td></tr><tr><td rowspan=\"5\">Lieferant</td><td>PK</td><td><u>LID</u></td></tr><tr><td></td><td>LFirma</td></tr><tr><td></td><td>StrNr</td></tr><tr><td></td><td>PLZ</td></tr><tr><td></td><td>Ort</td></tr></table><p><i>Beziehungen im Diagramm:</i></p><ul><li>Artikel.AID (genau ein) — EignungFuerTier.AID (beliebig viele)</li><li>Tier.TID (genau ein) — EignungFuerTier.TID (beliebig viele)</li><li>Artikel.AID (genau ein) — Angebot.AID (beliebig viele)</li><li>Lieferant.LID (genau ein) — Angebot.LID (beliebig viele)</li><li>Warengruppe.WGID (genau ein) — Artikel.Warengruppe (beliebig viele)</li></ul>",
+     "loesung": "<img data-bild=\"w26-ga2-4a-l\"><p>In Worten (ergänzt werden drei Tabellen):</p><table><tr><th>Tabelle</th><th>Schlüssel</th><th>Spalte</th></tr><tr><td rowspan=\"4\">Bestellposition</td><td>PK,FK1</td><td><u>AID</u></td></tr><tr><td>PK,FK2</td><td><u>BID</u></td></tr><tr><td></td><td>Menge</td></tr><tr><td></td><td>Verkaufspreis</td></tr><tr><td rowspan=\"3\">Bestellung</td><td>PK</td><td><u>BID</u></td></tr><tr><td>FK</td><td>KdID</td></tr><tr><td></td><td>Datum</td></tr><tr><td rowspan=\"6\">Kunde</td><td>PK</td><td><u>KdID</u></td></tr><tr><td></td><td>Vorname</td></tr><tr><td></td><td>Nachname</td></tr><tr><td></td><td>StrNr</td></tr><tr><td></td><td>PLZ</td></tr><tr><td></td><td>Ort</td></tr></table><ul><li>Artikel.AID (genau ein) — Bestellposition.AID (beliebig viele, 0 ... N)</li><li>Bestellung.BID (genau ein) — Bestellposition.BID (mindestens ein, 1 ... N)</li><li>Kunde.KdID (genau ein) — Bestellung.KdID (beliebig viele, 0 ... N)</li></ul>",
+     "hinweis": "Punkteverteilung: Je Tabelle inklusiv der einfachen PKs 3 x1 P. Zusammengesetzter PK 1 P. Je Beziehung mit Kennzeichnung der FK 3 x2 P. reguläre Attribute 3 P. Andere Lösungen und SQL-Syntax anderer DBMS, welche die vorgegebene Lösung erzeugen, sind auch als richtig zu bewerten.",
+     "pruefpunkte": [
+      {
+       "text": "Tabelle Bestellposition",
+       "punkte": 1
+      },
+      {
+       "text": "Tabelle Bestellung mit PK BID",
+       "punkte": 1
+      },
+      {
+       "text": "Tabelle Kunde mit PK KdID",
+       "punkte": 1
+      },
+      {
+       "text": "Zusammengesetzter PK (AID, BID) in Bestellposition",
+       "punkte": 1
+      },
+      {
+       "text": "Beziehung Artikel – Bestellposition mit Kennzeichnung des FK AID",
+       "punkte": 2
+      },
+      {
+       "text": "Beziehung Bestellung – Bestellposition mit Kennzeichnung des FK BID",
+       "punkte": 2
+      },
+      {
+       "text": "Beziehung Kunde – Bestellung mit Kennzeichnung des FK KdID",
+       "punkte": 2
+      },
+      {
+       "text": "reguläre Attribute (Menge, Verkaufspreis; Datum; Vorname, Nachname, StrNr, PLZ, Ort)",
+       "punkte": 3
+      }
+     ]
+    },
+    {
+     "nr": "b",
+     "punkte": 8,
+     "eingabe": "code",
+     "beleg": [
+      "sql"
+     ],
+     "text": "<p><i>Das Datenmodell (Tabellen und Spalten) steht in der Anlage.</i></p><p>Schreiben Sie die folgenden SQL-Anweisungen für den Webshop.</p><p><b>b) Erstellen Sie für den Webshop eine Liste aller Artikel, die für Hunde oder Katzen geeignet sind. Der Listenpreis soll mit angezeigt werden. Es soll nach Listenpreis sortiert werden. Sorgen Sie dafür, dass Artikel nicht doppelt angezeigt werden, wenn sie für beide Tierarten geeignet sind.</b></p><table><tr><th>AID</th><th>Artikelname</th><th>Listenpreis</th></tr><tr><td>CD6532187</td><td>Fressnapf Durchmesser 20 cm</td><td>2,10</td></tr><tr><td>CD6532188</td><td>Fressnapf Durchmesser 30 cm</td><td>3,20</td></tr><tr><td>CD6532189</td><td>Fressnapf Durchmesser 40 cm</td><td>4,30</td></tr><tr><td>DD7893516</td><td>Wurfkissen – Squeaky Rat</td><td>7,50</td></tr><tr><td>CD9365715</td><td>Transportbox bis 15 kg</td><td>11,70</td></tr><tr><td>DD9835714</td><td>LED-Geschirr mit Akku (USB)</td><td>11,75</td></tr><tr><td>CC8759410</td><td>Kratzbaum 110cm H x 35 cm B x 35 cm T</td><td>12,10</td></tr><tr><td>CD6523841</td><td>Körbchen aus Weidenrohr – naturbelassen</td><td>15,90</td></tr></table>",
+     "loesung": "<pre>SELECT DISTINCT a.AID, Artikelname, Listenpreis\nFROM Artikel a INNER JOIN EignungFuerTier e ON a.AID = e.AID\n        INNER JOIN Tier t ON t.TID = e.TID\nWHERE Tierart = 'Hund' OR Tierart = 'Katze'\nORDER BY Listenpreis;</pre>",
+     "hinweis": "SELECT DISTINCT a.AID, Artikelname, Listenpreis: 2 P. FROM mit den INNER JOINs: 2 P. WHERE Tierart = 'Hund' OR Tierart = 'Katze': 3 P. ORDER BY Listenpreis: 1 P. Andere Lösungen und SQL-Syntax anderer DBMS, welche die vorgegebene Lösung erzeugen, sind auch als richtig zu bewerten.",
+     "pruefpunkte": [
+      {
+       "text": "SELECT DISTINCT a.AID, Artikelname, Listenpreis",
+       "punkte": 2
+      },
+      {
+       "text": "FROM Artikel mit INNER JOIN EignungFuerTier und INNER JOIN Tier",
+       "punkte": 2
+      },
+      {
+       "text": "WHERE Tierart = 'Hund' OR Tierart = 'Katze'",
+       "punkte": 3
+      },
+      {
+       "text": "ORDER BY Listenpreis",
+       "punkte": 1
+      }
+     ],
+     "anlagen": [
+      {
+       "titel": "Relationales Datenmodell Großwarenhandel (Krähenfußnotation)",
+       "html": "<p>Der in Krähenfußnotation abgebildete Teil der relationalen Datenbank für den Großwarenhandel mit Waren für Haustiere wurde bereits implementiert.</p><img data-bild=\"w26-ga2-4a\"><p><b>Legende Krähenfußnotation</b></p><table><tr><td>Linienende mit Kreis und Krähenfuß</td><td>beliebig viele</td><td>( 0 ... N )</td></tr><tr><td>Linienende mit Strich und Krähenfuß</td><td>mindestens ein</td><td>( 1 ... N )</td></tr><tr><td>Linienende mit zwei Strichen</td><td>genau ein</td><td>( 1 )</td></tr></table><p><i>Tabellen und Spalten des Modells (als Text; Primärschlüssel unterstrichen):</i></p><table><tr><th>Tabelle</th><th>Schlüssel</th><th>Spalte</th></tr><tr><td rowspan=\"5\">Artikel</td><td>PK</td><td><u>AID</u></td></tr><tr><td></td><td>Artikelname</td></tr><tr><td>FK</td><td>Warengruppe</td></tr><tr><td></td><td>Lagerbestand</td></tr><tr><td></td><td>Listenpreis</td></tr><tr><td rowspan=\"2\">Warengruppe</td><td>PK</td><td><u>WGID</u></td></tr><tr><td></td><td>WGName</td></tr><tr><td rowspan=\"2\">EignungFuerTier</td><td>PK,FK1</td><td><u>TID</u></td></tr><tr><td>PK,FK2</td><td><u>AID</u></td></tr><tr><td rowspan=\"2\">Tier</td><td>PK</td><td><u>TID</u></td></tr><tr><td></td><td>Tierart</td></tr><tr><td rowspan=\"4\">Angebot</td><td>PK,FK1</td><td><u>AID</u></td></tr><tr><td>PK,FK2</td><td><u>LID</u></td></tr><tr><td></td><td>Angebotspreis</td></tr><tr><td></td><td>bisDatum</td></tr><tr><td rowspan=\"5\">Lieferant</td><td>PK</td><td><u>LID</u></td></tr><tr><td></td><td>LFirma</td></tr><tr><td></td><td>StrNr</td></tr><tr><td></td><td>PLZ</td></tr><tr><td></td><td>Ort</td></tr></table><p><i>Beziehungen im Diagramm:</i></p><ul><li>Artikel.AID (genau ein) — EignungFuerTier.AID (beliebig viele)</li><li>Tier.TID (genau ein) — EignungFuerTier.TID (beliebig viele)</li><li>Artikel.AID (genau ein) — Angebot.AID (beliebig viele)</li><li>Lieferant.LID (genau ein) — Angebot.LID (beliebig viele)</li><li>Warengruppe.WGID (genau ein) — Artikel.Warengruppe (beliebig viele)</li></ul>"
+      }
+     ]
+    },
+    {
+     "nr": "c",
+     "punkte": 8,
+     "eingabe": "code",
+     "beleg": [
+      "sql"
+     ],
+     "text": "<p><i>Das Datenmodell (Tabellen und Spalten) steht in der Anlage.</i></p><p>Schreiben Sie die folgenden SQL-Anweisungen für den Webshop.</p><p><b>c) Erstellen Sie eine Liste der günstigsten Lieferanten für die Artikel, deren Lagerbestand kleiner als 5 Stück ist.</b></p><table><tr><th>LFirma</th><th>AID</th><th>Artikelname</th><th>Lagerbestand</th><th>Angebotspreis</th></tr><tr><td>Pet Supplies Int. Limited</td><td>CD9365715</td><td>Transportbox bis 15 kg</td><td>4</td><td>5,90</td></tr><tr><td>Transport Solutions GmbH</td><td>CD9365715</td><td>Transportbox bis 15 kg</td><td>4</td><td>5,90</td></tr><tr><td>Pet Supplies Int. Limited</td><td>CD6532187</td><td>Fressnapf Durchmesser 20 cm</td><td>1</td><td>0,50</td></tr><tr><td>Huang Jouo Xiaou Limited</td><td>DD9835714</td><td>LED-Geschirr mit Akku (USB)</td><td>0</td><td>2,50</td></tr><tr><td>Kalkutta Electronics Co.</td><td>DD9835714</td><td>LED-Geschirr mit Akku (USB)</td><td>0</td><td>2,50</td></tr></table>",
+     "loesung": "<pre>SELECT LFirma, a.AID, Artikelname, Lagerbestand, Angebotspreis\nFROM Artikel a\n        INNER JOIN Angebot ang ON a.AID = ang.AID\n        INNER JOIN Lieferant l ON ang.LID = l.LID\n        INNER JOIN (\n                SELECT AID, MIN(Angebotspreis) AS MinPreis\n                FROM Angebot\n                GROUP BY AID\n                ) AS qry ON qry.AID = ang.AID AND Angebotspreis = MinPreis\nWHERE Lagerbestand &lt; 5;</pre>",
+     "hinweis": "SELECT-Zeile: 1 P. INNER JOIN Angebot / Lieferant: 1 P (Wiederholung). Unterabfrage SELECT AID, MIN(Angebotspreis) AS MinPreis: 3 P. GROUP BY AID: 1 P. ) AS qry ON qry.AID = ang.AID AND Angebotspreis = MinPreis: 1 P. WHERE Lagerbestand &lt; 5: 1 P. Andere Lösungen und SQL-Syntax anderer DBMS, welche die vorgegebene Lösung erzeugen, sind auch als richtig zu bewerten.",
+     "pruefpunkte": [
+      {
+       "text": "SELECT LFirma, a.AID, Artikelname, Lagerbestand, Angebotspreis",
+       "punkte": 1
+      },
+      {
+       "text": "INNER JOIN Angebot und INNER JOIN Lieferant (Wiederholung)",
+       "punkte": 1
+      },
+      {
+       "text": "Unterabfrage: SELECT AID, MIN(Angebotspreis) AS MinPreis FROM Angebot",
+       "punkte": 3
+      },
+      {
+       "text": "GROUP BY AID in der Unterabfrage",
+       "punkte": 1
+      },
+      {
+       "text": "Unterabfrage verknüpft: ON qry.AID = ang.AID AND Angebotspreis = MinPreis",
+       "punkte": 1
+      },
+      {
+       "text": "WHERE Lagerbestand < 5",
+       "punkte": 1
+      }
+     ],
+     "anlagen": [
+      {
+       "titel": "Relationales Datenmodell Großwarenhandel (Krähenfußnotation)",
+       "html": "<p>Der in Krähenfußnotation abgebildete Teil der relationalen Datenbank für den Großwarenhandel mit Waren für Haustiere wurde bereits implementiert.</p><img data-bild=\"w26-ga2-4a\"><p><b>Legende Krähenfußnotation</b></p><table><tr><td>Linienende mit Kreis und Krähenfuß</td><td>beliebig viele</td><td>( 0 ... N )</td></tr><tr><td>Linienende mit Strich und Krähenfuß</td><td>mindestens ein</td><td>( 1 ... N )</td></tr><tr><td>Linienende mit zwei Strichen</td><td>genau ein</td><td>( 1 )</td></tr></table><p><i>Tabellen und Spalten des Modells (als Text; Primärschlüssel unterstrichen):</i></p><table><tr><th>Tabelle</th><th>Schlüssel</th><th>Spalte</th></tr><tr><td rowspan=\"5\">Artikel</td><td>PK</td><td><u>AID</u></td></tr><tr><td></td><td>Artikelname</td></tr><tr><td>FK</td><td>Warengruppe</td></tr><tr><td></td><td>Lagerbestand</td></tr><tr><td></td><td>Listenpreis</td></tr><tr><td rowspan=\"2\">Warengruppe</td><td>PK</td><td><u>WGID</u></td></tr><tr><td></td><td>WGName</td></tr><tr><td rowspan=\"2\">EignungFuerTier</td><td>PK,FK1</td><td><u>TID</u></td></tr><tr><td>PK,FK2</td><td><u>AID</u></td></tr><tr><td rowspan=\"2\">Tier</td><td>PK</td><td><u>TID</u></td></tr><tr><td></td><td>Tierart</td></tr><tr><td rowspan=\"4\">Angebot</td><td>PK,FK1</td><td><u>AID</u></td></tr><tr><td>PK,FK2</td><td><u>LID</u></td></tr><tr><td></td><td>Angebotspreis</td></tr><tr><td></td><td>bisDatum</td></tr><tr><td rowspan=\"5\">Lieferant</td><td>PK</td><td><u>LID</u></td></tr><tr><td></td><td>LFirma</td></tr><tr><td></td><td>StrNr</td></tr><tr><td></td><td>PLZ</td></tr><tr><td></td><td>Ort</td></tr></table><p><i>Beziehungen im Diagramm:</i></p><ul><li>Artikel.AID (genau ein) — EignungFuerTier.AID (beliebig viele)</li><li>Tier.TID (genau ein) — EignungFuerTier.TID (beliebig viele)</li><li>Artikel.AID (genau ein) — Angebot.AID (beliebig viele)</li><li>Lieferant.LID (genau ein) — Angebot.LID (beliebig viele)</li><li>Warengruppe.WGID (genau ein) — Artikel.Warengruppe (beliebig viele)</li></ul>"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

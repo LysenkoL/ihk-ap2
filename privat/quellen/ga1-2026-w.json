@@ -1,0 +1,504 @@
+{
+ "id": "ga1-2026-w",
+ "bereich": "ga1",
+ "termin": "Winter 2026/27",
+ "kurz": "GA1 W26/27",
+ "minuten": 90,
+ "schluessel": "Lösungshinweise der ZPA (Abschlussprüfung Winter 2026/27)",
+ "situation": "<p>Die AMAG GmbH ist eine große deutsche Fachhandelskette für Tiernahrung und Tierzubehör. Für ihre 60 Märkte beschafft die AMAG GmbH die Waren und Dienstleistungen bei circa 120 zertifizierten und freigegebenen Lieferanten.</p><p>Die Geschäftsführung möchte eine elektronische Abwicklung der Beschaffung von Waren und Dienstleistungen (E-Procurement) einführen.</p><p>Im Zuge der Digitalisierung sollen die analogen Unterlagen der letzten drei Jahre digital erfasst werden. Für das Scannen dieser Unterlagen als PDF-Dateien für die AMAG GmbH ist ein externer Dienstleister, die „Scan Services“, zuständig.</p><p>Sie sind auch an dem Projekt „Einführung E-Procurement“ beteiligt.</p>",
+ "beleg": [
+  {
+   "id": "akt",
+   "titel": "Belegsatz: UML-Aktivitätsdiagramm",
+   "html": "<img data-bild=\"w26-beleg-akt\">"
+  },
+  {
+   "id": "zustand",
+   "titel": "Belegsatz: UML-Zustandsdiagramm",
+   "html": "<img data-bild=\"w26-beleg-zustand\">"
+  },
+  {
+   "id": "klasse",
+   "titel": "Belegsatz: UML-Klassendiagramm",
+   "html": "<img data-bild=\"w26-beleg-klasse\">"
+  },
+  {
+   "id": "sql",
+   "titel": "Belegsatz: SQL-Syntax (Auszug)",
+   "html": "<img data-bild=\"w26-beleg-sql1\"><img data-bild=\"w26-beleg-sql2\">"
+  }
+ ],
+ "bilder": {
+  "w26-beleg-akt": {
+   "seite": "w26/beleg-2",
+   "box": [
+    0.05,
+    0.065,
+    0.83,
+    0.635
+   ]
+  },
+  "w26-beleg-zustand": {
+   "seite": "w26/beleg-3",
+   "box": [
+    0.015,
+    0.065,
+    0.6,
+    0.275
+   ]
+  },
+  "w26-beleg-klasse": {
+   "seite": "w26/beleg-3",
+   "box": [
+    0.015,
+    0.33,
+    0.935,
+    0.825
+   ]
+  },
+  "w26-beleg-sql1": {
+   "seite": "w26/beleg-4",
+   "box": [
+    0.03,
+    0.04,
+    0.98,
+    0.96
+   ],
+   "q": 70
+  },
+  "w26-beleg-sql2": {
+   "seite": "w26/beleg-5",
+   "box": [
+    0.03,
+    0.04,
+    0.98,
+    0.96
+   ],
+   "q": 70
+  },
+  "w26-ga1-2a": {
+   "seite": "w26/ga1-05",
+   "box": [
+    0.012,
+    0.082,
+    0.815,
+    0.437
+   ]
+  },
+  "w26-ga1-2a-l": {
+   "seite": "w26/l1-3",
+   "box": [
+    0.085,
+    0.142,
+    0.87,
+    0.582
+   ]
+  },
+  "w26-ga1-2b-l": {
+   "seite": "w26/l1-4",
+   "box": [
+    0.062,
+    0.105,
+    0.76,
+    0.447
+   ]
+  },
+  "w26-ga1-2b-l2": {
+   "seite": "w26/l1-4",
+   "box": [
+    0.062,
+    0.568,
+    0.75,
+    0.914
+   ]
+  },
+  "w26-ga1-3a-l": {
+   "seite": "w26/l1-5",
+   "box": [
+    0.065,
+    0.148,
+    0.655,
+    0.94
+   ]
+  }
+ },
+ "aufgaben": [
+  {
+   "nr": 1,
+   "titel": "Lieferanten überzeugen, Risiken, Stakeholder",
+   "punkte": 23,
+   "themen": [
+    "Projektmanagement"
+   ],
+   "text": "<p>Ein wesentliches Element für die erfolgreiche Einführung eines elektronischen Beschaffungsprozesses (E-Procurement) bei der AMAG GmbH ist die Einbindung der Lieferanten in das neue E-Procurement-System. Dazu müssen die Lieferanten über die Umstellung informiert, für ihre Teilnahme geworben und um ihre Registrierung bei dem gewählten Handelsnetzwerk gebeten werden.</p>",
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 6,
+     "eingabe": "gross",
+     "text": "<p><b>Erläutern Sie zwei Argumente, mit denen Sie die Lieferanten zur Teilnahme am „E-Procurement“ der AMAG GmbH überzeugen können.</b></p>",
+     "loesung": "<p>Erwartet werden mögliche Argumente, wie z. B.:</p><ol><li><b>Effizienzsteigerung und Kostenersparnis</b><br>Durch die elektronische Abwicklung von Bestellungen, Rechnungen und Auftragsbestätigungen entfallen viele manuelle Schritte. Das reduziert Verwaltungsaufwand, Papierkosten und Bearbeitungszeiten für die Lieferanten.</li><li><b>Transparentere Prozesse</b><br>Lieferanten erhalten Bestellungen in Echtzeit über das System, können diese direkt bestätigen und ihre Lieferungen besser planen. Gleichzeitig haben beide Seiten jederzeit Transparenz über den Status der Aufträge, was Missverständnisse und Rückfragen reduziert.</li><li><b>Stärkung der Geschäftsbeziehung</b><br>Die Teilnahme am E-Procurement-System der AMAG GmbH erhöht die Verbindlichkeit und Professionalität der Zusammenarbeit. Lieferanten sichern sich dadurch eine langfristige, stabile Partnerschaft mit einem der größten Fachhändler im Tiernahrungs- und Zubehörmarkt in Deutschland.</li></ol>",
+     "hinweis": ""
+    },
+    {
+     "nr": "b",
+     "punkte": 8,
+     "eingabe": {
+      "zeilen": [
+       "1. weiteres Risiko — Gegenmaßnahme",
+       "2. weiteres Risiko — Gegenmaßnahme"
+      ]
+     },
+     "text": "<p>Das Projekt „Einführung E-Procurement bei der AMAG GmbH“ ist mit Risiken verbunden.</p><p><b>Beschreiben Sie neben dem bereits genannten Projektrisiko zwei weitere Projektrisiken und jeweils eine mögliche Gegenmaßnahme dieses Risikos.</b></p><table><tr><th>Risiko</th><th>Gegenmaßnahme</th></tr><tr><td><b>Akzeptanzprobleme bei Lieferanten</b>, da diese die Nutzung der Plattform verweigern oder nur unzureichend nutzen.</td><td>Frühzeitige Einbindung der Lieferanten durch Informationsveranstaltungen und Schulungen.</td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>",
+     "loesung": "<p>Erwartet werden Beschreibungen zu Risiken und geeignete Gegenmaßnahmen, wie z. B.:</p><table><tr><th>Risiko</th><th>Gegenmaßnahme</th></tr><tr><td><b>Akzeptanzprobleme bei Lieferanten</b>, da diese die Nutzung der Plattform verweigern oder nur unzureichend nutzen.</td><td>Frühzeitige Einbindung der Lieferanten durch Informationsveranstaltungen und Schulungen.</td></tr><tr><td>Widerstand oder Überforderung bei den Mitarbeitern, da die Mitarbeiter in den Märkten oder in der Zentrale sich durch die Umstellung unsicher fühlen oder die neuen Prozesse ablehnen.</td><td>Gezielte Schulungen mit der Darstellung der Vorteile der neuen Prozesse, Pilotprojekte in ausgewählten Märkten initiieren, klare Prozessdokumentation erstellen.</td></tr><tr><td>Technische Probleme bei der Einführung, da die Schnittstellen zwischen dem neuen E-Procurement-System und dem bestehenden IT-Systemen nicht reibungslos funktionieren.</td><td>Sorgfältige Testphase vor dem Live-Betrieb, schrittweise Einführung (Rollout) und Einplanung von IT-Support-Ressourcen für die Startphase.</td></tr><tr><td>Datenschutz- und Datensicherheitsrisiken, da bei der elektronischen Abwicklung sensible Daten (Preise, Konditionen, Lieferdaten) übertragen werden, und das E-Procurement-System Ziel von Cyberangriffen sein kann.</td><td>Einsatz von zertifizierten Sicherheitsstandards (z. B. Verschlüsselung, Firewalls), regelmäßige IT-Sicherheitsaudits und Schulung der Mitarbeiter im sicheren Umgang mit Daten</td></tr><tr><td>Es findet ein Outsourcing der AMAG GmbH an die „Scan Services“ statt und damit kann internes „Datenmaterial“ für Dritte transparent werden.</td><td>Abschluss rechtlicher Vereinbarungen</td></tr></table><p><i>Anmerkung: Die erste Zeile ist das in der Aufgabe vorgegebene Beispiel. „dem bestehenden IT-Systemen“ steht so in den Lösungshinweisen.</i></p>",
+     "hinweis": ""
+    },
+    {
+     "nr": "c",
+     "punkte": 9,
+     "eingabe": {
+      "zeilen": [
+       "1. Stakeholder — Interessen",
+       "2. Stakeholder — Interessen",
+       "3. Stakeholder — Interessen"
+      ]
+     },
+     "text": "<p>Der externe Dienstleister „Scan Service“ ist ein Stakeholder im Projekt.</p><p><b>Nennen Sie drei weitere Stakeholder im Projekt „Einführung E-Procurement“ und beschreiben Sie deren jeweiligen Interessen.</b></p><table><tr><th>Stakeholder</th><th>Interessen</th></tr><tr><td>Externer Dienstleister „Scan Services“</td><td>Erfolgreiche Digitalisierung der analogen Unterlagen, Beschreibung von klaren technischen Anforderungen und eine reibungslose Zusammenarbeit mit der AMAG GmbH für eine Anerkennung als zuverlässiger Partner.</td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>",
+     "loesung": "<p>Erwartet wird die Nennung von Stakeholdern und die Beschreibung derer Interessen wie z. B.:</p><table><tr><th>Stakeholder</th><th>Interessen</th></tr><tr><td>Externer Dienstleister „Scan Services“</td><td>Erfolgreiche Digitalisierung der analogen Unterlagen, Beschreibung von klaren technischen Anforderungen und eine reibungslose Zusammenarbeit mit der AMAG GmbH für eine Anerkennung als zuverlässiger Partner.</td></tr><tr><td>Mitarbeiter in Einkauf und Verwaltung der AMAG GmbH</td><td>Vereinfachung und Automatisierung von Bestell- und Abrechnungsprozessen, weniger Papierarbeit, klare Prozessabläufe und Schulungen zur sicheren Nutzung</td></tr><tr><td>Lieferanten</td><td>Stabile Geschäftsbeziehungen mit der AMAG GmbH zur einfachen Auftragsabwicklung, schnelle Kommunikation, Transparenz über Bestellungen und Zahlungen</td></tr><tr><td>IT-Abteilung/Systembetreuer</td><td>Reibungslose Einführung, sichere Schnittstellen zu bestehenden Systemen, Gewährleistung von Datenschutz und Systemsicherheit</td></tr><tr><td>Geschäftsführung der AMAG GmbH</td><td>Effiziente Beschaffungsprozesse, Kostensenkung, Transparenz über Ausgaben und langfristige Wettbewerbsfähigkeit durch Digitalisierung.</td></tr></table><p><i>Anmerkung: Die erste Zeile ist das in der Aufgabe vorgegebene Beispiel. Im Aufgabentext steht „Scan Service“, sonst im Bogen „Scan Services“.</i></p>",
+     "hinweis": ""
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "titel": "ER-Modell erweitern, Zustandsdiagramm",
+   "punkte": 26,
+   "themen": [
+    "Datenbank",
+    "UML"
+   ],
+   "text": "<p>Im Zusammenhang mit dem E-Procurement möchte die AMAG GmbH zukünftig mehr Informationen über die Lieferanten hinterlegen.</p>",
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 12,
+     "eingabe": "zeichnen",
+     "text": "<p>Dazu teilt die AMAG GmbH mit, dass es unterschiedliche Zertifikate gibt. Die Lieferanten legen der AMAG GmbH die vorhandenen Zertifikate vor.<br>Außerdem möchte die AMAG GmbH die Lieferungen und die Artikelqualität durch den Empfänger mit 0 bis 5 Sternen bewerten lassen.</p><p>Daher muss die Datenbank erweitert werden. Ein Auszug aus der aktuellen Datenbank liegt vor.</p><p>Zur Erweiterung der Datenbank sind folgende Anforderungen umzusetzen:</p><ul><li>Allen Lieferanten soll ein Statuswert zugewiesen sein.</li><li>Speicherung aller möglichen Statuswerte (wie z. B. „Gesperrt“, „Aktiv“ …) unabhängig von Lieferanten.</li><li>Speicherung der Artikelqualität als Anzahl der Sterne für jede Artikelposition in einer Lieferung.</li><li>Speicherung einer Gesamtbewertung der Lieferung als Anzahl der Sterne.</li><li>Speicherung aller möglichen Zertifikate mit einer Bezeichnung und einer Beschreibung.</li><li>Es soll gespeichert werden, welche Zertifikate bei den Lieferanten vorliegen. Dabei soll auch festgehalten werden, in welchem Zeitraum ein Zertifikat für den jeweiligen Lieferanten gültig ist. Ein Lieferant kann mehrere Zertifikate vorlegen und ein Zertifikat kann von mehreren Lieferanten vorgelegt werden.</li></ul><p><b>Erweitern Sie das nebenstehende ER-Modell mit den notwendigen Entitätstypen, Beziehungen, Attributen und Primärschlüsseln.</b></p><p><b>ER-Modell</b></p><img data-bild=\"w26-ga1-2a\">",
+     "loesung": "<img data-bild=\"w26-ga1-2a-l\"><p>In Worten – ergänzt werden:</p><ul><li>Entitätstyp <b>Status</b> mit den Attributen <u>StatusID</u> (Primärschlüssel) und Bezeichnung</li><li>Beziehung <b>hat</b>: Lieferant N : 1 Status</li><li>Entitätstyp <b>Zertifikat</b> mit den Attributen <u>ZertifikatID</u> (Primärschlüssel), Bezeichnung und Beschreibung</li><li>Beziehung <b>besitzt</b>: Lieferant N : M Zertifikat, mit den Attributen gültigVon und gültigBis an der Beziehung</li><li>Attribut <b>Sterne</b> am Entitätstyp Lieferschein (Gesamtbewertung der Lieferung)</li><li>Attribut <b>Sterne</b> an der Beziehung „enthält“, neben Menge (Artikelqualität je Artikelposition)</li></ul><p>Unverändert aus der Vorlage: Lieferant (<u>LieferantID</u>, Firma) 1 : N Lieferschein (<u>LieferscheinID</u>) über „gehört zu“; Lieferschein N : M Artikel (<u>ArtikelID</u>, Bezeichnung) über „enthält“ (Menge).</p>",
+     "hinweis": "Vorschlag Punkteverteilung: Tabelle Status mit Beziehung 2 + 2 = 4 Punkte; Tabelle Zertifikat mit Beziehung 2 + 4 = 6 Punkte; Attribut Sterne bei Lieferschein 1 Punkt; Attribut Sterne in Beziehung enthält 1 Punkt.",
+     "pruefpunkte": [
+      {
+       "text": "Entitätstyp Status mit StatusID (PK) und Bezeichnung",
+       "punkte": 2
+      },
+      {
+       "text": "Beziehung Lieferant N : 1 Status",
+       "punkte": 2
+      },
+      {
+       "text": "Entitätstyp Zertifikat mit ZertifikatID (PK), Bezeichnung, Beschreibung",
+       "punkte": 2
+      },
+      {
+       "text": "Beziehung Lieferant N : M Zertifikat mit gültigVon und gültigBis",
+       "punkte": 4
+      },
+      {
+       "text": "Attribut Sterne bei Lieferschein",
+       "punkte": 1
+      },
+      {
+       "text": "Attribut Sterne an der Beziehung „enthält“",
+       "punkte": 1
+      }
+     ]
+    },
+    {
+     "nr": "b",
+     "punkte": 14,
+     "eingabe": "zeichnen",
+     "beleg": [
+      "zustand"
+     ],
+     "text": "<p>Jedem Lieferanten soll zukünftig ein Status zugewiesen werden. Dazu sind die Stufen „Neu“, „Beobachtet“, „Aktiv“ und „Gesperrt“ vorgesehen.<br>Nach der Erweiterung der Datenbank wurde eine Funktion bewerten() zur Ermittlung einer Lieferantenbewertung erstellt. Diese Funktion liefert als Ergebnis eine Zahl zwischen 1 und 10.</p><p>Die Bewertung wird wöchentlich für Lieferanten mit dem Status „Aktiv“ und „Beobachtet“ durchgeführt. Anhand des Ergebnisses soll der Status eines Lieferanten überprüft und ggf. verändert werden.</p><p>Dabei sind folgende Vorgaben zu beachten:</p><ul><li>Neue Lieferanten kommen in den Status „Neu“.</li><li>Nach drei Monaten Geschäftsbeziehung wechselt der Status des Lieferanten automatisch von „Neu“ zu „Aktiv“.</li><li>Lieferanten im Status „Aktiv“ werden auf den Status „Beobachtet“ gesetzt, wenn das Ergebnis der Bewertung einen Wert von 2 bis 4 hat.</li><li>Wenn die Bewertung für einen Lieferanten im Status „Beobachtet“ ein Ergebnis von mindestens 7 ergibt, kommt er in den Status „Aktiv“.</li><li>Wenn das Ergebnis der Bewertungsfunktion 1 ist, wechselt der Lieferant immer in den Status „Gesperrt“.</li><li>Der Status „Gesperrt“ kann nur nach einer manuellen Prüfung verlassen werden. Der Lieferant kommt nach einer erfolgreichen Prüfung in den Status „Aktiv“.</li></ul><p><b>Stellen Sie diese Regeln in einem Zustandsdiagramm dar.</b></p>",
+     "loesung": "<img data-bild=\"w26-ga1-2b-l\"><p>Hinweis: Die Bewertung erfolgt wöchentlich.</p><p>In Worten: Zustände <b>Neu</b>, <b>Aktiv</b>, <b>Beobachtet</b>, <b>Gesperrt</b>.</p><ul><li>Startknoten → Neu</li><li>Neu → Aktiv: after (3 Monate)</li><li>Aktiv → Beobachtet: bewerten() [Bewertung &gt;= 2 und Bewertung &lt;= 4]</li><li>Beobachtet → Aktiv: bewerten() [Bewertung &gt;= 7]</li><li>Aktiv → Gesperrt: bewerten() [Bewertung = 1]</li><li>Beobachtet → Gesperrt: bewerten() [Bewertung = 1]</li><li>Gesperrt → Aktiv: manuelle Prüfung [Prüfung erfolgreich]</li></ul><p><b>Alternative Darstellungsmöglichkeit:</b></p><img data-bild=\"w26-ga1-2b-l2\"><p>Hinweis: Die Bewertung erfolgt wöchentlich.</p><p>In Worten: Die Zustände Aktiv und Beobachtet enthalten „Do: bewerten()“, der Zustand Gesperrt „Do: manuelle Prüfung“; an den Übergängen stehen dann nur die Bedingungen.</p><ul><li>Startknoten → Neu</li><li>Neu → Aktiv: after (3 Monate)</li><li>Aktiv → Beobachtet: [Bewertung &gt;= 2 und Bewertung &lt;= 4]</li><li>Beobachtet → Aktiv: [Bewertung &gt;= 7]</li><li>Aktiv → Gesperrt: [Bewertung = 1]</li><li>Beobachtet → Gesperrt: [Bewertung = 1]</li><li>Gesperrt → Aktiv: [Prüfung erfolgreich]</li></ul>",
+     "hinweis": "Vorschlag Punkteverteilung: 1 Punkt Startknoten mit Pfeil; jeweils 1 Punkt pro Zustand (4 Punkte); jeweils 1,5 Punkte pro Zustandsübergang (9 Punkte). Alternative Darstellungsmöglichkeit – Vorschlag Punkteverteilung: 1 Punkt Startknoten mit Pfeil; jeweils 1 Punkt pro Zustand (4 Punkte); jeweils 1 Punkt pro Do-Eintrag (3 Punkte); jeweils 1 Punkt pro Zustandsübergang (6 Punkte).",
+     "pruefpunkte": [
+      {
+       "text": "Startknoten mit Pfeil zu „Neu“",
+       "punkte": 1
+      },
+      {
+       "text": "Zustand „Neu“",
+       "punkte": 1
+      },
+      {
+       "text": "Zustand „Aktiv“",
+       "punkte": 1
+      },
+      {
+       "text": "Zustand „Beobachtet“",
+       "punkte": 1
+      },
+      {
+       "text": "Zustand „Gesperrt“",
+       "punkte": 1
+      },
+      {
+       "text": "Übergang Neu → Aktiv: nach 3 Monaten",
+       "punkte": 1.5
+      },
+      {
+       "text": "Übergang Aktiv → Beobachtet: Bewertung 2 bis 4",
+       "punkte": 1.5
+      },
+      {
+       "text": "Übergang Beobachtet → Aktiv: Bewertung mindestens 7",
+       "punkte": 1.5
+      },
+      {
+       "text": "Übergang Aktiv → Gesperrt: Bewertung = 1",
+       "punkte": 1.5
+      },
+      {
+       "text": "Übergang Beobachtet → Gesperrt: Bewertung = 1",
+       "punkte": 1.5
+      },
+      {
+       "text": "Übergang Gesperrt → Aktiv: manuelle Prüfung erfolgreich",
+       "punkte": 1.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "titel": "Aktivitätsdiagramm Rechnungsprüfung",
+   "punkte": 23,
+   "themen": [
+    "UML"
+   ],
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 23,
+     "eingabe": "zeichnen",
+     "beleg": [
+      "akt"
+     ],
+     "text": "<p>Elektronische Rechnungen sollen vom System automatisch geprüft und bezahlt werden. Um Fehler frühzeitig und zuverlässig zu erkennen, werden eingehende Rechnungen in zwei Stufen geprüft.</p><p>Folgende Beschreibung für den Ablauf liegt vor:</p><ol><li>Die Rechnung geht elektronisch ein.</li><li>Zur Vorvalidierung werden parallel drei Prüfungen ausgeführt:<ul><li>Technische Lesbarkeit:<br>Ist die Rechnung technisch lesbar?</li><li>Duplikatprüfung:<br>Existiert bereits eine Rechnung mit identischer Rechnungsnummer des gleichen Lieferanten im System?</li><li>Bestellungsabgleich:<br>Liegt eine zugehörige Bestellung vor?</li></ul></li><li>Wenn alle drei Prüfungen der Vorvalidierung abgeschlossen sind, wird die Vorvalidierung ausgewertet. Ist diese nicht erfolgreich, dann wird die Rechnung zur Klärung weitergeleitetet und der Prozess beendet. In diesem Fall wird die weitere Vorgehensweise in diesem Ablauf nicht mehr betrachtet.<br>Wenn die Vorvalidierung erfolgreich ist, findet eine formale Validierung statt.</li><li>Bei der formalen Validierung werden parallel zwei Prüfungen ausgeführt:<ul><li>Vollständigkeitsprüfung:<br>Sind alle Pflichtangaben wie Rechnungsnummer, Rechnungsdatum, Lieferdatum oder Anschrift vorhanden?</li><li>Plausibilitätsprüfung:<br>Stimmen Daten und Summen logisch überein (z. B. korrekte Summenberechnung, plausibles Rechnungsdatum)?</li></ul></li><li>Wenn die Prüfungen der formalen Validierung abgeschlossen sind, wird die formale Validierung ausgewertet. Ist diese nicht erfolgreich, wird die Rechnung zur Klärung weitergeleitetet und der Prozess beendet. In diesem Fall wird die weitere Vorgehensweise in diesem Ablauf nicht mehr betrachtet.<br>Ist die formale Validierung erfolgreich, wird die Rechnung bezahlt und im System als erledigt markiert.</li><li>Zum Abschluss wird die Rechnung archiviert und der Prozess beendet.</li></ol><p><b>Erstellen Sie für den beschriebenen Ablauf ein UML-Aktivitätsdiagramm.</b></p>",
+     "loesung": "<img data-bild=\"w26-ga1-3a-l\"><p>In Worten:</p><ul><li>Startknoten → Aktion „Rechnung geht ein“</li><li>Teilung (Balken) in drei parallele Aktionen: „Rechnung überprüfen auf technische Lesbarkeit“, „Rechnung überprüfen, ob Dublikat vorhanden“, „Rechnung abgleichen mit Bestellung“ → Synchronisation (Balken)</li><li>Aktion „Vorvalidierung auswerten“ → Entscheidung: [nicht erfolgreich] → Aktion „Rechnung weiterleiten zur Klärung“ → Endknoten; [erfolgreich] → weiter</li><li>Teilung (Balken) in zwei parallele Aktionen: „Pflichtfelder in Rechnung auf Vollständigkeit prüfen“, „Rechung auf Plausibilität prüfen“ → Synchronisation (Balken)</li><li>Aktion „formale Validierung auswerten“ → Entscheidung: [nicht erfolgreich] → Aktion „Rechnung weiterleiten zur Klärung“ → Endknoten; [erfolgreich] → weiter</li><li>Aktionen „Rechnung bezahlen“ → „Rechnung als erledigt markieren“ → „Rechnung archivieren“ → Endknoten</li></ul><p><i>Anmerkung: Im Diagramm der Lösungshinweise steht „Dublikat“ (gemeint: Duplikat) und „Rechung“ (gemeint: Rechnung). Im Aufgabentext steht zweimal „weitergeleitetet“.</i></p>",
+     "hinweis": "Vorschlag Punkteverteilung: jeweils 0,5 Punkte auf Start- und Endknoten (2 Punkte) → wenn nur ein Endknoten mit vorheriger Zusammenführung, dann ebenfalls volle Punktzahl; jeweils 1 Punkt pro Aktion (13 Punkte); jeweils 1 Punkt pro Teilung + Synchronisation (4 Punkte); jeweils 2 Punkte pro Entscheidung mit Bedingungen (4 Punkte).",
+     "pruefpunkte": [
+      {
+       "text": "Startknoten",
+       "punkte": 0.5
+      },
+      {
+       "text": "Endknoten: drei Endknoten (je 0,5) oder ein Endknoten mit vorheriger Zusammenführung",
+       "punkte": 1.5
+      },
+      {
+       "text": "Aktion: Rechnung geht ein",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: technische Lesbarkeit prüfen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: auf Duplikat prüfen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: mit Bestellung abgleichen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Vorvalidierung auswerten",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Rechnung zur Klärung weiterleiten (nach Vorvalidierung)",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Pflichtfelder auf Vollständigkeit prüfen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Plausibilität prüfen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: formale Validierung auswerten",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Rechnung zur Klärung weiterleiten (nach formaler Validierung)",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Rechnung bezahlen",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Rechnung als erledigt markieren",
+       "punkte": 1
+      },
+      {
+       "text": "Aktion: Rechnung archivieren",
+       "punkte": 1
+      },
+      {
+       "text": "Teilung vor den drei Prüfungen der Vorvalidierung",
+       "punkte": 1
+      },
+      {
+       "text": "Synchronisation nach den drei Prüfungen der Vorvalidierung",
+       "punkte": 1
+      },
+      {
+       "text": "Teilung vor den zwei Prüfungen der formalen Validierung",
+       "punkte": 1
+      },
+      {
+       "text": "Synchronisation nach den zwei Prüfungen der formalen Validierung",
+       "punkte": 1
+      },
+      {
+       "text": "Entscheidung nach Vorvalidierung mit Bedingungen [erfolgreich] / [nicht erfolgreich]",
+       "punkte": 2
+      },
+      {
+       "text": "Entscheidung nach formaler Validierung mit Bedingungen [erfolgreich] / [nicht erfolgreich]",
+       "punkte": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "titel": "REST-API, OAuth2, HTTP-Status-Codes, TLS",
+   "punkte": 28,
+   "themen": [
+    "Schnittstellen",
+    "IT-Sicherheit",
+    "Englisch"
+   ],
+   "text": "<p>Die Vorverarbeitung der eingehenden Rechnung erfolgt durch den externen Dienstleister „Scan Services“. Dafür wird der AMAG GmbH eine REST-API zur Verfügung gestellt.</p>",
+   "teile": [
+    {
+     "nr": "a",
+     "punkte": 3,
+     "eingabe": "frei",
+     "text": "<p><b>Erläutern Sie das einer REST-API zugrunde liegende Konzept.</b></p>",
+     "loesung": "<p>Bei einer REST-API liegt das Konzept zugrunde, dass eine Ressource über einen Webserver verfügbar ist und eindeutig über eine URL identifiziert wird. Client und Server tauschen nur Daten aus und sind lose gekoppelt. Die REST-API ist zustandslos, damit sind alle API-Aufrufe voneinander unabhängig.</p>",
+     "hinweis": ""
+    },
+    {
+     "nr": "ba",
+     "punkte": 6,
+     "eingabe": "gross",
+     "text": "<p>Bevor die REST-API verwendet werden kann, muss sich die AMAG GmbH per OAuth2 authentifizieren.</p><p>Zum OAuth2 Protokoll liegt Ihnen der folgende Text vor:</p><p>(Text siehe Anlage „Text zum OAuth2-Protokoll“)</p><p><b>ba) Erläutern Sie mit eigenen Worten ein Ziel und einen Vorteil von OAuth2.</b></p>",
+     "loesung": "<p>Ein Ziel von OAuth2 ist es, sicheren Zugriff auf APIs zu ermöglichen, ohne dass Nutzer ihre Zugangsdaten direkt an jede Anwendung weitergeben müssen. Stattdessen erfolgt der Zugriff z. B. über Tokens.</p><p>Ein Vorteil ist, dass es ein weit verbreiteter Standard ist. Dadurch können bestehende Authentifizierungsdienste leicht integriert werden, was Entwicklungsaufwand spart und eine einheitliche, sichere Lösung ermöglicht.</p>",
+     "hinweis": "",
+     "anlagen": [
+      {
+       "titel": "Text zum OAuth2-Protokoll (englisch)",
+       "html": "<p><i>OAuth2 is an open standard authorization protocol that allows users or applications to securely access APIs without sharing their credentials directly with them. Instead of handling authentication itself, an API delegates this responsibility to a dedicated authorization server. This central, trusted service verifies the user’s identity using a client ID and client secret and issues a time-limited access token.<br>In modern OAuth2 implementations, this token is typically a JWT (JSON Web Token). This is a compact, self-contained string consisting of three Base64-encoded parts: a header (algorithm info), a payload (claims like user ID, roles, and expiry), and a signature that allows the API to verify the token’s integrity without contacting the authorization server on every request. The client application then presents this token with each API request to prove it is authorized.<br>Because OAuth2 is a widely adopted standard, many identity providers (like Google, Microsoft, or Keycloak) already implement it out of the box, meaning you can plug external authentication services into your application quickly and consistently - without reinventing the wheel for every new API you integrate.</i></p>"
+      }
+     ]
+    },
+    {
+     "nr": "bb",
+     "punkte": 3,
+     "eingabe": {
+      "zeilen": [
+       "PUT/job/invoice",
+       "Ausstellung eines Access-Tokens",
+       "Schnittstellenkonfiguration im ERP-System",
+       "POST/oauth/token",
+       "Prüfung der Signatur",
+       "Ausstellung von Client-ID und Client-Secret"
+      ]
+     },
+     "text": "<p><b>bb) Bringen Sie die einzelnen Vorgänge von OAuth2 in die korrekte Reihenfolge.</b></p><table><tr><td></td><td>PUT/job/invoice</td></tr><tr><td></td><td>Ausstellung eines Access-Tokens</td></tr><tr><td></td><td>Schnittstellenkonfiguration im ERP-System</td></tr><tr><td></td><td>POST/oauth/token</td></tr><tr><td></td><td>Prüfung der Signatur</td></tr><tr><td></td><td>Ausstellung von Client-ID und Client-Secret</td></tr></table>",
+     "loesung": "<table><tr><td><b>6</b></td><td>PUT/job/invoice</td></tr><tr><td><b>4</b></td><td>Ausstellung eines Access-Tokens</td></tr><tr><td><b>2</b></td><td>Schnittstellenkonfiguration im ERP-System</td></tr><tr><td><b>3</b></td><td>POST/oauth/token</td></tr><tr><td><b>5</b></td><td>Prüfung der Signatur</td></tr><tr><td><b>1</b></td><td>Ausstellung von Client-ID und Client-Secret</td></tr></table>",
+     "hinweis": "",
+     "anlagen": [
+      {
+       "titel": "Text zum OAuth2-Protokoll (englisch)",
+       "html": "<p><i>OAuth2 is an open standard authorization protocol that allows users or applications to securely access APIs without sharing their credentials directly with them. Instead of handling authentication itself, an API delegates this responsibility to a dedicated authorization server. This central, trusted service verifies the user’s identity using a client ID and client secret and issues a time-limited access token.<br>In modern OAuth2 implementations, this token is typically a JWT (JSON Web Token). This is a compact, self-contained string consisting of three Base64-encoded parts: a header (algorithm info), a payload (claims like user ID, roles, and expiry), and a signature that allows the API to verify the token’s integrity without contacting the authorization server on every request. The client application then presents this token with each API request to prove it is authorized.<br>Because OAuth2 is a widely adopted standard, many identity providers (like Google, Microsoft, or Keycloak) already implement it out of the box, meaning you can plug external authentication services into your application quickly and consistently - without reinventing the wheel for every new API you integrate.</i></p>"
+      }
+     ]
+    },
+    {
+     "nr": "c",
+     "punkte": 6,
+     "eingabe": {
+      "zeilen": [
+       "201, 204 — Gruppe / Bedeutung der Gruppe",
+       "401, 403, 404 — Gruppe / Bedeutung der Gruppe"
+      ]
+     },
+     "text": "<p>Beim Hochladen des gescannten PDFs können Sie einen der folgenden HTTP-Status-Codes erhalten.</p><p><b>Nennen Sie die Gruppe des Status-Codes und beschreiben Sie die Bedeutung dieser Gruppe.</b></p><table><tr><th>Status-Code</th><th>Gruppe</th><th>Bedeutung der Gruppe</th></tr><tr><td>201, 204</td><td></td><td></td></tr><tr><td>401, 403, 404</td><td></td><td></td></tr></table>",
+     "loesung": "<table><tr><th>Status-Code</th><th>Gruppe</th><th>Bedeutung der Gruppe</th></tr><tr><td>201, 204</td><td>2xx<br><br>Alternativen: 200-299<br>Successful</td><td><u>Erfolg/Successful</u><br>Status-Codes aus von 200-299 teilen dem Client den Erfolg seines Requests mit.</td></tr><tr><td>401, 403, 404</td><td>4xx<br><br>Alternativen: 400-499<br>Client-Error</td><td><u>Client-Error</u><br>Bei der Verarbeitung des Requests ist ein Fehler aufgetreten, der durch den Client verursacht wurde.</td></tr></table><p><i>Anmerkung: „aus von 200-299“ steht so in den Lösungshinweisen.</i></p>",
+     "hinweis": "1 Punkt je Gruppe, 2 Punkte je Bedeutung.",
+     "pruefpunkte": [
+      {
+       "text": "201, 204: Gruppe 2xx (200–299, Successful)",
+       "punkte": 1
+      },
+      {
+       "text": "2xx: Bedeutung – Request des Clients war erfolgreich",
+       "punkte": 2
+      },
+      {
+       "text": "401, 403, 404: Gruppe 4xx (400–499, Client-Error)",
+       "punkte": 1
+      },
+      {
+       "text": "4xx: Bedeutung – Fehler, den der Client verursacht hat",
+       "punkte": 2
+      }
+     ]
+    },
+    {
+     "nr": "da",
+     "punkte": 4,
+     "eingabe": "frei",
+     "text": "<p>Die Kommunikation mit der REST-API wird durch SSL/TLS abgesichert.</p><p>da) Bei dem SSL/TLS-Protokoll wird eine hybride Verschlüsselung angewendet.</p><p><b>Erläutern Sie das Prinzip der hybriden Verschlüsselung.</b></p>",
+     "loesung": "<p>Der Schlüsselaustausch erfolgt mithilfe der asymmetrischen Verschlüsselung, damit sich Server und Client zuvor nicht kennen müssen. Anschließend werden die Daten symmetrisch verschlüsselt, da dies weniger Rechenleistung erfordert.</p>",
+     "hinweis": "Punkteverteilung: Je 2 Punkte für die Beschreibung der asymmetrischen und symmetrischen Verschlüsselung. Erläuterungen mit spezifisch genannten Verfahren sind ebenfalls als korrekt zu bewerten.",
+     "pruefpunkte": [
+      {
+       "text": "Asymmetrische Verschlüsselung für den Schlüsselaustausch beschrieben",
+       "punkte": 2
+      },
+      {
+       "text": "Symmetrische Verschlüsselung der Daten beschrieben",
+       "punkte": 2
+      }
+     ]
+    },
+    {
+     "nr": "db",
+     "punkte": 6,
+     "eingabe": {
+      "zeilen": [
+       "Common Name (CN)",
+       "Issuer",
+       "Valid until"
+      ]
+     },
+     "text": "<p>db) Bei Aufbau der TLS-Verbindung werden Zertifikate ausgetauscht.</p><p><b>Beispiel-Zertifikat (Auszug):</b></p><table><tr><td><code>Subject</code></td><td><code>ihk.de</code></td></tr><tr><td><code>Fingerprint SHA256</code></td><td><code>3a1fcf544db7ec517e789bc930545c81d37cd5ad5569fe69bf<br>b61bf80ec8d994</code></td></tr><tr><td><code>Pin SHA256</code></td><td><code>H99DJFiuRPN90L412LjaBurKQoM3J60U3n+hHhz+yS0=</code></td></tr><tr><td><code>Common name</code></td><td><code>ihk.de</code></td></tr><tr><td><code>Alternative names</code></td><td><code>ihk.de www.ihk.de</code></td></tr><tr><td><code>Serial Number</code></td><td><code>408679e1fc1bd3536d4c1ce00a2a231103d357d8</code></td></tr><tr><td><code>Valid from</code></td><td><code>Tue, 07 Apr 2026 09:04:39 UTC</code></td></tr><tr><td><code>Valid until</code></td><td><code>Thu, 22 Apr 2027 09:04:39 UTC</code></td></tr><tr><td><code>Key</code></td><td><code>4096 bits (e 65537)</code></td></tr><tr><td><code>Weak key (Debian)</code></td><td><code>No</code></td></tr><tr><td><code>Issuer</code></td><td><code>D-TRUST BR CA 2-23-1 2023</code></td></tr><tr><td><code>AIA</code></td><td><code>http://www.d-trust.net/cgi-bin/D-TRUST_BR_CA_2-23-<br>1_2023.crt</code></td></tr></table><p><b>Beschreiben Sie folgende Begriffe.</b></p><table><tr><th>Common Name (CN)</th><td></td></tr><tr><th>Issuer</th><td></td></tr><tr><th>Valid until</th><td></td></tr></table>",
+     "loesung": "<table><tr><th>Common Name (CN)</th><td>Im Common Name eines Zertifikats steht i. d. R. die Domain, für die das Zertifikat gültig ist.</td></tr><tr><th>Issuer</th><td>Issuer ist die ausstellende Stelle eines Zertifikats. Sie bestätigt die Vertrauenswürdigkeit des Zertifikats.</td></tr><tr><th>Valid until</th><td>Gibt das Datum an, bis wann das Zertifikat gültig ist. Ist das Datum in der Vergangenheit, so wird das Zertifikat ungültig.</td></tr></table>",
+     "hinweis": ""
+    }
+   ]
+  }
+ ]
+}
