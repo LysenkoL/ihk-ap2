@@ -1,0 +1,104 @@
+/* gen/sammlung.css — «Сборник задач» (gen/sammlung.js) und die fs-Klassen des importierten Inhalts.
+   Die fs-Klassen vergibt nur tools/fremd_import.py; der Bogen-Player lässt nur Klassen mit fs- durch. */
+
+/* ------------------------------------------------------------ Seite --- */
+.fs-wrap{max-width:860px; margin:0 auto; padding:12px 14px 60px}
+.fs-h{font-family:var(--display); font-size:17px; margin:22px 2px 8px}
+.fs-warn{background:var(--warn-soft); border-radius:10px; padding:10px 13px; font-size:13.5px; line-height:1.5; margin:8px 0}
+.fs-zahlen{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:12px 0 6px}
+.fs-z{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:8px 6px; text-align:center; min-width:0}
+.fs-z b{display:block; font-family:var(--data); font-size:18px; line-height:1.2}
+.fs-z span{display:block; font-size:11px; color:var(--muted); line-height:1.3; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word}
+.fs-fortschritt{font-size:13px; color:var(--muted); margin:6px 2px}
+.fs-balken{display:inline-block; vertical-align:middle; width:84px; height:6px; border-radius:3px; background:var(--rule-soft); overflow:hidden}
+.fs-balken i{display:block; height:100%; background:var(--ok); border-radius:3px}
+.fs-liste{display:grid; gap:8px}
+.fs-karte, .fs-thema{display:block; width:100%; text-align:left; background:var(--card); color:var(--ink); border:1px solid var(--rule);
+  border-radius:12px; padding:11px 13px; font:inherit; min-width:0}
+.fs-karte{cursor:pointer}
+.fs-karte:active{background:var(--field)}
+.fs-thema.fertig{border-left:4px solid var(--ok)}
+.fs-thema.weiter{border-left:4px solid var(--warn)}
+.fs-karte-oben{display:flex; align-items:baseline; gap:8px; margin-bottom:5px}
+.fs-karte-oben b{font-size:15.5px; line-height:1.3; overflow-wrap:anywhere}
+.fs-nr, .fs-code{font-family:var(--data); font-size:12px; color:var(--pruefer); background:var(--pruefer-soft); border-radius:6px; padding:2px 6px; flex:none}
+.fs-lead{display:block; font-size:13px; color:var(--muted); line-height:1.45; margin:5px 0 0}
+.fs-karte-unten{display:block; font-size:12.5px; color:var(--muted); margin-top:7px; line-height:1.5}
+.fs-thema .steuer{margin-top:8px}
+.fs-relzeile{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.fs-blockkopf h2{font-family:var(--display); font-size:20px; margin:10px 2px 2px}
+.fs-pfad{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+
+/* ------------------------------------------------------- Klappkästen --- */
+.fs-klappe{background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:8px 13px; margin:8px 0}
+.fs-klappe > summary{cursor:pointer; font-weight:700; font-size:14.5px; padding:4px 0; line-height:1.35}
+.fs-klappe.fs-theorie > summary{color:var(--pruefer); font-size:15px}
+.fs-klappe.fs-anlage, .fs-klappe.fs-erkl-ki{background:var(--field); border-color:var(--rule-soft)}
+.fs-klappe-in{min-width:0}
+.fs-vorspann{margin-bottom:6px}
+.fs-kopf{margin:8px 2px}
+.fs-kopfzeile{font-weight:700; margin-top:2px}
+.fs-aufgabenintro{margin:8px 2px}
+.fs-nach{margin:10px 2px 0; padding-top:8px; border-top:1px dashed var(--rule)}
+.fs-verweise{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0}
+.fs-java{font-family:var(--data, ui-monospace, Menlo, Consolas, monospace); font-size:12px; line-height:1.45; background:var(--card);
+  border:1px solid var(--rule-soft); border-radius:8px; padding:9px 10px; overflow-x:auto; white-space:pre; margin:8px 0 2px}
+
+/* «Объяснить задание по-русски» im Bogen (alle Module) */
+.az-erklaer{margin-top:10px; border:1px dashed var(--rule); border-radius:10px; padding:5px 12px; background:var(--card)}
+.az-erklaer > summary{cursor:pointer; font-size:13.5px; font-weight:700; color:var(--pruefer); padding:4px 0}
+
+/* -------------------------------------------- importierter Inhalt --- */
+.fs-rel{display:inline-block; font-size:11.5px; font-weight:700; line-height:1.35; border-radius:999px; padding:2px 9px; vertical-align:middle; white-space:normal}
+.fs-rel.fs-kern{background:var(--red-soft); color:var(--red)}
+.fs-rel.fs-vor{background:var(--warn-soft); color:var(--ink)}
+.fs-rel.fs-hinter{background:var(--field); color:var(--muted); border:1px solid var(--rule)}
+.fs-beleg{display:block; font-size:12px; font-weight:400; color:var(--muted); line-height:1.45; margin-top:3px}
+.fs-trend{font-size:12.5px; font-weight:700; color:var(--pruefer); white-space:nowrap}
+.fs-klein, .fs-quelle, .fs-codelabel, .fs-datei, .fs-geprueft{font-size:13px; color:var(--muted)}
+.fs-quelle{font-style:italic}
+.fs-codelabel{font-weight:700; margin-bottom:0}
+.fs-lead{font-size:14px}
+.fs-erkl{border-left:3px solid var(--ok); padding-left:10px}
+.fs-kontext{border-left:3px solid var(--pruefer); padding-left:10px; margin-bottom:8px}
+.fs-kasten{border:1px solid var(--rule); border-left-width:4px; border-radius:8px; padding:8px 11px; margin:9px 0; background:var(--card)}
+.fs-kasten.fs-merke{border-left-color:var(--pruefer); background:var(--pruefer-soft)}
+.fs-kasten.fs-falle{border-left-color:var(--red); background:var(--red-soft)}
+.fs-kasten.fs-tipp{border-left-color:var(--ok); background:var(--ok-soft)}
+.fs-kasten.fs-info, .fs-kasten.fs-muster{border-left-color:var(--rule); background:var(--field)}
+.fs-kt{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px}
+.fs-zitat{border-left:3px solid var(--rule); padding-left:10px; font-style:italic}
+.fs-spalten{display:grid; grid-template-columns:1fr; gap:4px 16px}
+.fs-figur{margin:10px 0}
+.fs-figcap{font-size:12.5px; color:var(--muted); line-height:1.4; margin-top:2px}
+.az-bild.fs-svg, .az-text img.fs-svg{background:#fff; padding:6px; box-sizing:border-box; cursor:zoom-in}
+.fs-ausgabe{border-left:3px solid var(--ok)}
+.fs-formel{text-align:center; font-size:13.5px}
+.fs-zn{color:var(--muted); user-select:none; -webkit-user-select:none}
+.fs-rm{font-family:var(--data, ui-monospace, Menlo, Consolas, monospace); font-size:13.5px}
+.fs-wer, .fs-blatt{font-weight:700}
+.fs-mono{font-family:var(--data, ui-monospace, Menlo, Consolas, monospace); font-size:12.5px}
+.az-text td.fs-re, .az-text th.fs-re{text-align:right}
+.az-text td.fs-mitte, .az-text th.fs-mitte{text-align:center}
+.az-text td.fs-lbl{font-weight:700; background:var(--field)}
+.az-text td.fs-krit{background:var(--red-soft)}
+.az-text td.fs-ok{background:var(--ok-soft)}
+.az-text td.fs-ziel{background:var(--pruefer-soft)}
+.az-text td.fs-zitat-td{font-style:italic}
+.az-text td.fs-klein{font-size:12.5px}
+.fs-nowrap{white-space:nowrap}
+.az-text tr.fs-gruppe td, .az-text tr.fs-gruppe th{background:var(--field); font-weight:700}
+.az-text table.fs-leer td{height:30px}
+.az-text table.fs-daten td{font-variant-numeric:tabular-nums}
+.az-text caption{caption-side:top; text-align:left; font-size:12.5px; color:var(--muted); padding:2px 0 4px}
+ol.fs-ol-a{list-style-type:upper-alpha}
+ol.fs-schritte > li{margin:4px 0}
+/* Kontrast-Beispiele der Quelle (Block 09): die Farbe ist hier der Inhalt */
+.fs-farbe{background:#fff; padding:1px 5px; border-radius:4px; font-weight:700}
+.fs-c-b4b4b4{color:#b4b4b4} .fs-c-999999{color:#999999} .fs-c-767676{color:#767676} .fs-c-595959{color:#595959} .fs-c-222222{color:#222222}
+
+@media (min-width:720px){
+  .fs-spalten{grid-template-columns:1fr 1fr}
+  .fs-liste{grid-template-columns:1fr 1fr}
+}
+@media print{ .fs-warn, .az-erklaer{display:none} }

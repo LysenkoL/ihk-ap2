@@ -55,6 +55,18 @@
     "Schreibe ohne Tabellen. Einfache Listen und **fett** sind erlaubt."
   ].join("\n");
 
+  /* Zweite Rolle: nicht bewerten, sondern erklären («Объяснить по-русски»).
+     Bei einer Aufgabe wird die Lösung absichtlich nicht verraten. */
+  const SYSTEM_ERKLAER = [
+    "Du bist eine geduldige Lernbegleiterin für die IHK-Abschlussprüfung Teil 2 für Fachinformatiker Anwendungsentwicklung.",
+    "Die Lernende hat Russisch als Muttersprache und Deutsch auf Niveau B1 bis B2.",
+    "Du erklärst auf Russisch, in einfachen Worten. Deutsche Fachbegriffe bleiben deutsch und bekommen beim ersten Mal die russische Übersetzung in Klammern.",
+    "Sollst du eine Aufgabe erklären, dann löst du sie nicht: keine fertigen Antworten, keine Musterlösung, kein fertiger Code. Du zeigst nur, was verlangt ist und wie man die Antwort aufbaut.",
+    "Mustersätze und Satzanfänge für die Prüfung schreibst du auf Deutsch: kurze, einfache Sätze.",
+    "Halte dich an die Antwortform aus der Nachricht. Erfinde keine Vorgaben der IHK. Wenn im Text etwas fachlich falsch oder veraltet aussieht, sag das offen.",
+    "Schreibe ohne Tabellen. Einfache Listen und **fett** sind erlaubt."
+  ].join("\n");
+
   const FEHLER = {
     "key-fehlt": "Ключ API не сохранён.",
     leer: "Нет текста для проверки.",
@@ -157,12 +169,42 @@
   }
 
   /** Rückfrage als EINE Nachricht: Aufgabe, frühere Bewertung, frühere Fragen, neue Frage */
-  function rueckfrage(aufgabe, eintrag, frage) {
-    const z = [String(aufgabe || "").trim(), "", "DEINE BEWERTUNG VON VORHIN:", String((eintrag && eintrag.text) || "").trim()];
+  function rueckfrage(aufgabe, eintrag, frage, was) {
+    was = was || "Bewertung";
+    const z = [String(aufgabe || "").trim(), "", "DEINE " + was.toUpperCase() + " VON VORHIN:", String((eintrag && eintrag.text) || "").trim()];
     ((eintrag && eintrag.fragen) || []).forEach(f => z.push("", "MEINE FRÜHERE RÜCKFRAGE:", f.q, "", "DEINE ANTWORT DARAUF:", f.a));
     z.push("", "MEINE RÜCKFRAGE JETZT:", String(frage || "").trim(), "",
-      "Beantworte nur diese Rückfrage, kurz und direkt. Erkläre auf Russisch; deutsche Fachbegriffe und Beispielsätze bleiben deutsch. Wiederhole nicht die ganze Bewertung.");
+      "Beantworte nur diese Rückfrage, kurz und direkt. Erkläre auf Russisch; deutsche Fachbegriffe und Beispielsätze bleiben deutsch. Wiederhole nicht die ganze " + was + ".");
     return z.join("\n");
+  }
+
+  /** Nachricht „Aufgabe erklären, nicht lösen“. d: { name, punkte, frage, kontext } (alles Klartext) */
+  function erklaerAufgabe(d) {
+    d = d || {};
+    const z = ["Erkläre mir diese Prüfungsaufgabe. Löse sie nicht.", "",
+      "Antworte genau in dieser Form:",
+      "**1. О чём задание** — 2 bis 3 Sätze auf Russisch: Was ist gegeben? Was soll ich tun?",
+      "**2. Operator** — welches Arbeitswort steht in der Aufgabe (nennen, beschreiben, erläutern, begründen, entwerfen …) und was heißt das für Umfang und Tiefe der Antwort? Beziehe die Punktzahl ein.",
+      "**3. Слова** — schwierige Wörter und Fachbegriffe aus der Aufgabe als Liste: Deutsch — русский.",
+      "**4. Как строить ответ** — das Gerüst der Antwort: Reihenfolge der Schritte und 2 bis 4 deutsche Satzanfänge. Ohne den Inhalt der Lösung.",
+      "**5. Типичная ошибка** — worauf man hier achten muss, damit keine Punkte verloren gehen.", ""];
+    if (String(d.name || "").trim()) z.push("QUELLE: " + String(d.name).trim(), "");
+    if (String(d.kontext || "").trim()) z.push("SITUATION / MATERIAL ZUR AUFGABE:", String(d.kontext).trim(), "");
+    z.push("AUFGABE" + (d.punkte ? " (" + d.punkte + " Punkte)" : "") + ":", String(d.frage || "").trim());
+    return z.join("\n");
+  }
+
+  /** Nachricht „Lernstoff erklären“. d: { name, text } */
+  function erklaerTheorie(d) {
+    d = d || {};
+    return ["Erkläre mir diesen Lernstoff für die Prüfung.", "",
+      "Antworte genau in dieser Form:",
+      "**1. Суть** — das Wichtigste in 4 bis 6 einfachen Sätzen auf Russisch.",
+      "**2. Слова** — die Fachbegriffe aus dem Text als Liste: Deutsch — русский, mit einem halben Satz Erklärung.",
+      "**3. Как это спрашивают** — typische Aufgabenformen dazu in der Prüfung und 3 bis 5 deutsche Mustersätze, die ich in einer Antwort verwenden kann.",
+      "**4. Проверь себя** — 3 kurze Fragen auf Deutsch zum Selbsttest, ohne Antworten.", "",
+      String(d.name || "").trim() ? "THEMA: " + String(d.name).trim() + "\n" : "",
+      "LERNSTOFF:", String(d.text || "").trim()].join("\n");
   }
 
   /** **fett** und `code` innerhalb einer Zeile */
@@ -273,7 +315,7 @@
     async function einmal(text, e, m, mitFallback, opt) {
       const kopf = { "content-type": "application/json", "x-api-key": e.key, "anthropic-version": API_VERSION,
                      "anthropic-dangerous-direct-browser-access": "true" };
-      const koerper = { model: m.id, max_tokens: opt.lang ? 64000 : 16000, stream: true, system: SYSTEM,
+      const koerper = { model: m.id, max_tokens: opt.lang ? 64000 : 16000, stream: true, system: opt.system || SYSTEM,
                         output_config: { effort: "medium" }, messages: [{ role: "user", content: text }] };
       if (mitFallback) { kopf["anthropic-beta"] = BETA_FALLBACK; koerper.fallbacks = "default"; }
       const AC = env.AbortController || (typeof AbortController !== "undefined" ? AbortController : null);
@@ -406,17 +448,18 @@
     }
 
     /** Eine Anfrage mit Anzeige: Knöpfe sperren, Text laufend zeigen, Fehler erklären */
-    async function ausfuehren(ui, id, text, lang) {
+    async function ausfuehren(ui, id, text, lang, extra) {
+      extra = extra || {};
       laufend.add(id);
       ui.sperre(true);
       ui.status.className = "pf-klein ki-status";
-      ui.status.textContent = lang ? "Проверяю весь экзамен — текст появляется по мере готовности. Не закрывай страницу и не гаси экран."
-                                   : "Проверяю… текст появляется по мере готовности.";
+      ui.status.textContent = extra.status || (lang ? "Проверяю весь экзамен — текст появляется по мере готовности. Не закрывай страницу и не гаси экран."
+                                   : "Проверяю… текст появляется по мере готовности.");
       ui.live.hidden = false; ui.live.textContent = "";
       const wach = await wachBleiben();
       let r;
       try {
-        r = await sende(text, { lang, beiText: t => { ui.live.textContent = t; }, stopp: f => { ui.abbruch = f; } });
+        r = await sende(text, { lang, system: extra.system, beiText: t => { ui.live.textContent = t; }, stopp: f => { ui.abbruch = f; } });
       } catch (x) { r = fehler("netz"); }
       if (wach) wach();
       laufend.delete(id);
@@ -426,37 +469,60 @@
       if (r.ok) ui.status.textContent = r.abgeschnitten ? "Ответ оборван: он не поместился целиком." : "";
       else {
         ui.status.className = "pf-klein ki-status ki-fehler";
-        ui.status.textContent = r.meldung + (r.art === "stopp" ? "" : " Копирование ниже работает как раньше.");
+        ui.status.textContent = r.meldung + (r.art === "stopp" ? "" : (extra.beiFehler != null ? extra.beiFehler : " Копирование ниже работает как раньше."));
       }
       return r;
     }
 
     const metaText = x => modell(x.modell).name + " · " + usdText(x.usd) + " · " + datum(x.t);
 
+    /* Beschriftungen des Blocks: Standard = Antwort prüfen; erklaer() tauscht sie aus */
+    const T_PRUEFEN = {
+      titel: "Проверка прямо здесь",
+      ohneKey: "Ответ можно проверить на этой странице, без копирования в чат. Нужен свой ключ Claude API (оплата по расходу).",
+      los: "Проверить здесь", neu: "Проверить заново", status: "", was: "Bewertung",
+      alt: "Ответ или задание изменились после этой проверки.",
+      frage: "Спросить по этому разбору…",
+      fuss: "ИИ может ошибаться: сверяй разбор с решением и критериями. Баллы себе ставишь ты.",
+      laeuft: "Проверка ещё идёт. Закрой и открой «Prüfen lassen» чуть позже — разбор появится здесь."
+    };
+    const T_ERKLAER = {
+      titel: "Объяснение по-русски",
+      ohneKey: "Claude объяснит по-русски прямо на этой странице. Нужен свой ключ Claude API (оплата по расходу). Без ключа — кнопки копирования ниже.",
+      los: "Объяснить здесь", neu: "Объяснить заново", status: "Объясняю… текст появляется по мере готовности.", was: "Erklärung",
+      alt: "Текст изменился после этого объяснения.",
+      frage: "Спросить по этому объяснению…",
+      fuss: "ИИ может ошибаться. Объяснение не заменяет решение и критерии оценки.",
+      laeuft: "Объяснение ещё готовится — оно появится здесь."
+    };
+
     /**
-     * Eine Aufgabe prüfen. opt: { id: stabile Kennung der Aufgabe, baueText(): fertiger Text für Claude }
+     * Eine Aufgabe prüfen. opt: { id: stabile Kennung der Aufgabe, baueText(): fertiger Text für Claude,
+     * texte: andere Beschriftungen (siehe T_PRUEFEN), system: anderer Systemprompt }
      */
     function block(opt) {
       const box = el("div", "ki-box");
       const id = kennung(opt.id);
+      const T = Object.assign({}, T_PRUEFEN, opt.texte || {});
+      const extra = { system: opt.system, status: T.status, beiFehler: T.beiFehler };
       let offen = false, letzter = "";
       const zeichne = () => {
         leere(box);
-        box.appendChild(kopfZeile("Проверка прямо здесь"));
-        if (!hatKey()) { ohneKey(box, zeichne, "Ответ можно проверить на этой странице, без копирования в чат. Нужен свой ключ Claude API (оплата по расходу)."); return; }
+        box.appendChild(kopfZeile(T.titel));
+        if (!hatKey()) { ohneKey(box, zeichne, T.ohneKey); return; }
         const ui = { abbruch: null };
         const reihe = el("div", "ki-reihe");
         ui.status = el("p", "pf-klein ki-status"); ui.status.setAttribute("role", "status");
         ui.live = el("div", "ki-live"); ui.live.hidden = true;
         const aus = el("div", "ki-aus");
-        const los = knopf(gemerkt(id) ? "Проверить заново" : "Проверить здесь", "btn primary klein", async () => {
+        const los = knopf(gemerkt(id) ? T.neu : T.los, "btn primary klein", async () => {
           if (laufend.has(id)) return;
           const text = String(opt.baueText() || "");
-          const r = await ausfuehren(ui, id, text, false);
+          const r = await ausfuehren(ui, id, text, false, extra);
           if (!r.ok) return;
           letzter = text;
           merke(id, { t: jetzt(), modell: r.modell, text: r.text, h: kennung(text), usd: r.usd, fragen: [] }, r.usd);
-          los.textContent = "Проверить заново";
+          los.textContent = T.neu;
           zeig();
         });
         const halt = knopf("Остановить", "btn ghost klein", () => { if (ui.abbruch) ui.abbruch(); });
@@ -475,19 +541,19 @@
           aus.appendChild(el("p", "pf-klein ki-meta", metaText(x)));
           let aktuell = true;
           try { aktuell = kennung(String(opt.baueText() || "")) === x.h; } catch (e) { }
-          if (!aktuell) aus.appendChild(el("p", "pf-klein ki-alt", "Ответ или задание изменились после этой проверки."));
+          if (!aktuell) aus.appendChild(el("p", "pf-klein ki-alt", T.alt));
           aus.appendChild(male(x.text));
           (x.fragen || []).forEach(f => {
             const q = el("p", "ki-frage"); q.append(el("b", null, "Вопрос: "), env.document.createTextNode(f.q));
             aus.append(q, male(f.a));
           });
           const fr = el("div", "ki-reihe ki-nachfrage");
-          const inp = el("input", "ki-inp"); inp.type = "text"; inp.placeholder = "Спросить по этому разбору…";
-          inp.setAttribute("aria-label", "Вопрос по разбору");
+          const inp = el("input", "ki-inp"); inp.type = "text"; inp.placeholder = T.frage;
+          inp.setAttribute("aria-label", "Вопрос");
           const frage = async () => {
             const q = String(inp.value || "").trim();
             if (!q || laufend.has(id)) return;
-            const r = await ausfuehren(ui, id, rueckfrage(letzter || String(opt.baueText() || ""), x, q), false);
+            const r = await ausfuehren(ui, id, rueckfrage(letzter || String(opt.baueText() || ""), x, q, T.was), false, extra);
             if (!r.ok) return;
             x.fragen = (x.fragen || []).concat([{ q, a: r.text }]).slice(-5);
             merke(id, x, r.usd);
@@ -496,15 +562,21 @@
           frageKnopf = knopf("Спросить", "btn ghost klein", frage);
           inp.onkeydown = ev => { if (ev && ev.key === "Enter") frage(); };
           fr.append(inp, frageKnopf);
-          aus.append(fr, el("p", "pf-klein", "ИИ может ошибаться: сверяй разбор с решением и критериями. Баллы себе ставишь ты."));
+          aus.append(fr, el("p", "pf-klein", T.fuss));
         }
 
         box.append(reihe, einst, ui.status, ui.live, aus);
         zeig();
-        if (laufend.has(id)) { ui.sperre(true); halt.hidden = true; ui.status.textContent = "Проверка ещё идёт. Закрой и открой «Prüfen lassen» чуть позже — разбор появится здесь."; }
+        if (laufend.has(id)) { ui.sperre(true); halt.hidden = true; ui.status.textContent = T.laeuft; }
       };
       zeichne();
       return box;
+    }
+
+    /** «Объяснить по-русски»: derselbe Block mit der Rolle Lernbegleiterin. opt: { id, baueText() } */
+    function erklaer(opt) {
+      return block({ id: "erkl:" + opt.id, baueText: opt.baueText, system: SYSTEM_ERKLAER,
+                     texte: Object.assign({}, T_ERKLAER, { beiFehler: " Кнопки копирования ниже работают без ключа." }, opt.texte || {}) });
     }
 
     /**
@@ -559,10 +631,10 @@
       return box;
     }
 
-    return { einstellung, speichere, loescheKey, hatKey, verlauf, merke, gemerkt, verbrauchText, sende, block, bogen, male };
+    return { einstellung, speichere, loescheKey, hatKey, verlauf, merke, gemerkt, verbrauchText, sende, block, erklaer, bogen, male };
   }
 
-  const api = Object.assign({ create, MODELLE, SYSTEM, FEHLER, SK_GEHEIM, SK_VERLAUF, kennung, maske, usdText, artVon, sseLeser, sammler, rueckfrage, inline, bloecke },
+  const api = Object.assign({ create, MODELLE, SYSTEM, SYSTEM_ERKLAER, erklaerAufgabe, erklaerTheorie, FEHLER, SK_GEHEIM, SK_VERLAUF, kennung, maske, usdText, artVon, sseLeser, sammler, rueckfrage, inline, bloecke },
                             create(root));
   root.GENKIAPI = api;
   if (typeof module === "object" && module.exports) module.exports = api;

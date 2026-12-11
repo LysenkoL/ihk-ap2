@@ -88,6 +88,9 @@ window.GENSTART = (function () {
       name: "Tempo — Sekunden je BE", info: "Wie schnell du pro Punkt bist",
       worte: "tempo zeit sekunden geschwindigkeit uhr" },
 
+    { key: "sammlung", id: "sammlungBox", gruppe: "ueben", ikon: "themen",
+      name: "Сборник задач", info: "237 задач с решениями и теорией по темам GA1/GA2 — создано ИИ, не проверено",
+      worte: "сборник задач sammlung aufgaben strohhalmkatze trainer theorie erklärung themen block sql uml algorithmen testen oop datenbanken sicherheit projektmanagement тренировка задачи" },
     { key: "analyse", id: "analyseBox", gruppe: "ueben", ikon: "journal",
       name: "Fehler durchgehen", info: "Einer nach dem anderen: deine Antwort ↔ richtig, was fehlt",
       worte: "fehler durchgehen fehlerjournal journal analyse antwort richtig vergleich falsch fehlt sitzt nochmal morgen" },

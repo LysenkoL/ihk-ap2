@@ -517,6 +517,7 @@
   /* Für den Bericht: welcher Schlüssel gehört zu welchem Bereich */
   function bereichVon(k) {
     if (/^ap2:azubi:azprog/.test(k)) return "Prognose-Prüfungen";
+    if (/^ap2:azubi:fs-/.test(k)) return "Сборник задач";
     if (k === "ap2:pruefen:chats") return "Claude-Chats je Prüfung";
     if (k === "ap2:ai:chats") return "KI-Chats je Prüfung";
     if (/^ap2:azubi:/.test(k) && !nurHier(k)) return "Azubi-Navigator";
