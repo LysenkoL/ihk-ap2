@@ -193,9 +193,82 @@
   }
   const text = (html, cls) => htmlIn(el("div", "az-text" + (cls ? " " + cls : "")), html);
 
+  /* ------------------------------------------ Prüfungskatalog AP2 (2025) --- */
+  /* Abgleich mit dem Prüfungskatalog AP2 FIAE, 2. Auflage 2024, gilt ab der
+     AP2 Sommer 2025 (Liste der Änderungen: AP2_KATALOG2.aenderungen in
+     gen/katalog-ap2-daten.js, Seite für Seite am Katalog geprüft). Die Texte der
+     Sammlung bleiben, wie sie sind — diese Tabelle legt die Hinweise darüber.
+     tests/sammlung.test.js prüft, dass jeder Code existiert und dass die
+     Stichworte in diesem Unterthema wirklich vorkommen.                       */
+  const MUSTER_WEG = /struktogramm|programmablaufplan|nassi|\bPAP\b/i;
+  const KATALOG = {
+    quelle: "Prüfungskatalog AP2 FIAE, 2. Auflage 2024 — gilt ab AP2 Sommer 2025",
+    themen: {
+      "UML-07": { art: "weg", chip: "Каталог 2025: убрано",
+        text: "Struktogramm и PAP убраны из каталога (2-е издание, действует с AP2 лета 2025). На экзамене контрольные структуры пишут " +
+              "псевдокодом или рисуют диаграммой активности (UML). Эти задачи можно решать псевдокодом — тренировка полезная, но учить саму нотацию не нужно." },
+      "QU-04": { art: "rand", chip: "Каталог AP2: отдельного пункта нет",
+        text: "KI во 2-м издании стоит в каталоге AP1, в пунктах AP2 FIAE её нет. В разобранных экзаменах спросили один раз (W23 — ещё по старому каталогу). " +
+              "Прочитать — да, учить подробно — нет." },
+      "NET-01": { art: "ok", chip: "Каталог 2025: Cyber-physische Systeme",
+        text: "В каталоге AP2 эта тема — новый пункт «Cyber-physische Systeme» (02.03.06): датчики, акторы, связь. IoT спрашивали и по новому каталогу (S26)." }
+    },
+    /* Wo Struktogramm/PAP nur nebenbei vorkommt (Theorie, alte Belegstellen, „darf auch als Struktogramm“) */
+    erwaehnt: ["ALG-06", "UML-01", "TQ-02", "OOP-02", "OOP-04"],
+    /* je Eintrag von AP2_KATALOG2.aenderungen.entfernt (gleiche Reihenfolge): was das für die Sammlung heißt */
+    weg: [
+      "Подтема UML-07 помечена «убрано». Ещё упоминается мимоходом в ALG-06, UML-01, TQ-02, OOP-02, OOP-04 — там короткая пометка.",
+      "QU-04 (KI) помечена. NET-01 (IoT) оставлена: в каталоге это «Cyber-physische Systeme», на экзамене S26 тема была.",
+      "Отдельной подтемы нет; мимоходом — в SD-03 и SEC-03.",
+      "Отдельной подтемы нет; мимоходом — в DB-06."
+    ],
+    /* je Eintrag von AP2_KATALOG2.aenderungen.neu: Unterthemen der Sammlung, die das üben */
+    neu: {
+      "SQL-Beiblatt (SQL-Syntax im Anhang)": ["DB-03", "DB-04", "DB-05", "DB-07", "DB-08", "DB-09", "DB-10"],
+      "Anomalien, Redundanzen": ["DB-02"],
+      "Last- und Performancetest": ["TQ-01"],
+      "Man-in-the-Middle, SQL-Injection, DDoS": ["SEC-06"],
+      "TOM (technische und organisatorische Maßnahmen)": ["SEC-05"],
+      "Switch, Bridge, Router": ["NET-02"],
+      "RADIUS, Kerberos": [],
+      "SMB/CIFS, ODBC": [],
+      "Monitoring": ["WZ-02"],
+      "Programm- und Konfigurationsdokumentation": ["WZ-05"],
+      "NAS, SAN (aus AP1)": ["NET-04"],
+      "Softwarequalitätsmerkmale nach ISO (aus AP1)": ["TQ-04"],
+      "Cyber-physische Systeme": ["NET-01"],
+      "TDD": ["TQ-03"],
+      "Scrum": ["PM-02"],
+      "Architekturmuster MVC": ["OOP-05"],
+      "Kapselung": ["OOP-01"],
+      "Bubble, Selection, Insertion Sort": ["ALG-05"]
+    },
+    /* neue Punkte ohne eigenes Unterthema, aber nebenbei in der Theorie */
+    neuNebenbei: {
+      "RADIUS, Kerberos": "Kerberos мимоходом в теории SEC-04",
+      "SMB/CIFS, ODBC": "SMB мимоходом в теории NET-02"
+    }
+  };
+
+  /** Katalog-Hinweis zu einem Unterthema: {art, chip, text} oder null.
+      art "weg" (gestrichen) · "rand" (kein eigener Punkt) · "ok" (im Katalog unter anderem Namen) · "erwaehnt" (nur nebenbei Struktogramm/PAP) */
+  function katalogThema(code) {
+    if (KATALOG.themen[code]) return KATALOG.themen[code];
+    if (KATALOG.erwaehnt.includes(code)) return { art: "erwaehnt", chip: "", text: "Здесь мимоходом упоминаются Struktogramm или PAP. С лета 2025 их нет в каталоге: пиши псевдокодом или рисуй диаграмму активности." };
+    return null;
+  }
+
   function relChip(r) {
     if (!r || !r.text) return null;
     return el("span", "fs-rel fs-" + (["kern", "vor", "hinter"].includes(r.art) ? r.art : "hinter"), r.text);
+  }
+  function katChip(k) { return k && k.chip ? el("span", "fs-katchip fs-kat-" + k.art, k.chip) : null; }
+  function katKasten(k) {
+    if (!k) return null;
+    const b = el("div", "fs-kat fs-kat-" + k.art);
+    b.appendChild(el("b", null, k.art === "erwaehnt" ? "Каталог 2025. " : k.chip + ". "));
+    b.appendChild(document.createTextNode(k.text));
+    return b;
   }
 
   function hinweisKasten(kurz) {
@@ -205,7 +278,7 @@
     b.appendChild(document.createTextNode(kurz
       ? "Материал из чужого тренажёра: решения сверяй сама, баллы не идут в «Мой уровень» и радар."
       : "Задачи, теорию и решения написал ИИ для тренажёра «" + (q.name || "FIAE AP2 Prüfungstrainer") + "» (автор " + (q.autor || "StrohhalmKatze") +
-        ", лицензия " + (q.lizenz || "MIT") + "). Эксперты их не проверяли. Основа — AO 2020 и разбор 9 экзаменов W21–S26; с Prüfungskatalog 2025 не сверено, WiSo нет. " +
+        ", лицензия " + (q.lizenz || "MIT") + "). Эксперты их не проверяли. Основа — AO 2020 и разбор 9 экзаменов W21–S26. С каталогом AP2 2025 сверено только, что убрали и что добавили (раздел «Каталог AP2 с лета 2025» ниже); WiSo в сборнике нет. " +
         "Это тренировка сверх оригинальных экзаменов: баллы отсюда не идут в «Мой уровень», радар и «Fehler wiederholen»."));
     return b;
   }
@@ -239,6 +312,8 @@
     if (!th) return null;
     const box = el("div", "fs-vorspann");
     box.appendChild(hinweisKasten(true));
+    const kk = katKasten(katalogThema(th.code));
+    if (kk) box.appendChild(kk);
     const kopf = el("div", "fs-kopf");
     kopf.appendChild(el("div", "fs-pfad", "Block " + B.nr + " · " + B.titel));
     kopf.appendChild(text("<div>" + th.kopf + "</div>", "fs-kopfzeile"));
@@ -380,6 +455,56 @@
   }
 
   /* --------------------------------------------------------- Übersicht --- */
+  /** Übersicht: was der Katalog 2025 gestrichen und neu aufgenommen hat, was der Sammlung fehlt */
+  function katalogAbschnitt() {
+    const K2 = root.AP2_KATALOG2, Ae = (K2 && K2.aenderungen) || {};
+    const box = el("div", "fs-katbox");
+    box.appendChild(el("h2", "fs-h", "Каталог AP2 с лета 2025"));
+    const kurz = el("ul", "fs-katkurz");
+    const li = (b, t) => { const x = el("li"); x.appendChild(el("b", null, b)); x.appendChild(document.createTextNode(t)); kurz.appendChild(x); };
+    li("Убрано: ", "Struktogramm и PAP — подтема UML-07 помечена, учить её не нужно.");
+    li("WiSo: ", "в сборнике нет — WiSo есть у тебя отдельно (кнопки ниже).");
+    li("Задачи: ", "написаны ИИ по образцу экзаменов, это не старые задания IHK. Настоящие экзамены — в «Echte AP2-Prüfungen».");
+    box.appendChild(kurz);
+
+    const st = el("div", "steuer");
+    if (root.GENKATALOG2) st.appendChild(knopf("Весь каталог AP2 (чек-лист)", "btn ghost klein", () => root.GENKATALOG2.oeffnen()));
+    if (root.GENLERNEN && root.GENLERNEN.teilQuiz) st.appendChild(knopf("WiSo-Quiz", "btn ghost klein", () => root.GENLERNEN.teilQuiz("wiso", 10)));
+    if (root.GENUEBGEN && root.GENUEBGEN.oeffnen) st.appendChild(knopf("WiSo-Rechner", "btn ghost klein", () => root.GENUEBGEN.oeffnen("wiso")));
+    const G = A();
+    if (G && G.oeffnen) st.appendChild(knopf("Настоящие экзамены", "btn ghost klein", () => G.oeffnen(null)));
+    box.appendChild(st);
+
+    box.appendChild(klappe("Подробно: что убрали, что добавили и где это в сборнике", i => {
+      i.appendChild(el("p", "az-info", KATALOG.quelle + ". Экзамены до лета 2025 составлялись по 1-му изданию."));
+      i.appendChild(el("h3", "fs-h3", "Убрано из каталога"));
+      const t1 = el("table", "fs-kattab");
+      (Ae.entfernt || []).forEach((e, n) => {
+        const tr = el("tr");
+        const a = el("td"); a.appendChild(el("b", null, e[0])); a.appendChild(el("div", "fs-klein", e[1]));
+        tr.appendChild(a); tr.appendChild(el("td", null, KATALOG.weg[n] || ""));
+        t1.appendChild(tr);
+      });
+      i.appendChild(t1);
+      i.appendChild(el("h3", "fs-h3", "Новое в каталоге (2-е издание)"));
+      const t2 = el("table", "fs-kattab");
+      (Ae.neu || []).forEach(e => {
+        const codes = KATALOG.neu[e[0]];
+        const tr = el("tr");
+        const a = el("td"); a.appendChild(el("b", null, e[0])); a.appendChild(el("div", "fs-klein", "Katalog " + (e[1] || []).join(", ")));
+        tr.appendChild(a);
+        const neben = KATALOG.neuNebenbei[e[0]];
+        tr.appendChild(el("td", codes && codes.length ? null : "fs-fehlt", codes && codes.length ? "в сборнике: " + codes.join(", ")
+          : "отдельной подтемы нет" + (neben ? " (" + neben + ")" : "") + " — см. «Themen & Quiz» и каталог AP2"));
+        t2.appendChild(tr);
+      });
+      i.appendChild(t2);
+      if (Ae.nichtGefunden) i.appendChild(el("p", "fs-klein", Ae.nichtGefunden));
+      (Ae.auch || []).forEach(x => i.appendChild(el("p", "fs-klein", x)));
+    }, "fs-katdetail"));
+    return box;
+  }
+
   function uebersichtZeichnen(w) {
     const ix = index(), S = ix.summe || {}, q = ix.quelle || {};
     w.appendChild(hinweisKasten(false));
@@ -402,6 +527,8 @@
       w.appendChild(st);
     }
 
+    w.appendChild(katalogAbschnitt());
+
     w.appendChild(el("h2", "fs-h", "Блоки — в рекомендуемом порядке"));
     const liste = el("div", "fs-liste");
     staende.forEach((e, i) => {
@@ -413,6 +540,8 @@
       k.appendChild(o);
       const chip = relChip(b.relevanz); if (chip) k.appendChild(chip);
       if (b.lead) k.appendChild(el("span", "fs-lead", b.lead));
+      const weg = (b.themen || []).filter(t => (katalogThema(t.code) || {}).art === "weg");
+      if (weg.length) k.appendChild(el("span", "fs-katchip fs-kat-weg", "убрано из каталога: " + weg.map(t => t.code + " " + t.titel).join(", ")));
       const u = el("span", "fs-karte-unten");
       u.appendChild(document.createTextNode(s.themen + " подтем · " + (s.fertig ? s.fertig + " готово" : s.weiter ? s.weiter + " начато" : "не начато") + " "));
       u.appendChild(balken(s.n ? s.bewertet / s.n : 0));
@@ -475,8 +604,15 @@
         o.appendChild(el("span", "fs-code", th.code));
         o.appendChild(el("b", null, th.titel));
         k.appendChild(o);
-        const chip = relChip(th.relevanz);
-        if (chip) { const zeile = el("div", "fs-relzeile"); zeile.appendChild(chip); if (voll.trend) zeile.appendChild(el("span", "fs-trend", voll.trend)); k.appendChild(zeile); }
+        const chip = relChip(th.relevanz), kat = katalogThema(th.code), kc = katChip(kat);
+        if (chip || kc) {
+          const zeile = el("div", "fs-relzeile");
+          if (chip) zeile.appendChild(chip);
+          if (kc) zeile.appendChild(kc);
+          if (voll.trend) zeile.appendChild(el("span", "fs-trend", voll.trend));
+          k.appendChild(zeile);
+        }
+        if (kat && kat.art === "weg") k.classList.add("fs-gestrichen");
         if (th.relevanz && th.relevanz.beleg) k.appendChild(el("span", "fs-beleg", th.relevanz.beleg));
         const u = el("span", "fs-karte-unten");
         u.appendChild(document.createTextNode(th.aufgaben + " задач · " + th.teile + " Teilaufgaben · " + th.punkte + " P. · " + statusText(s) + " "));
@@ -605,7 +741,7 @@
     try { block(); } catch (e) { console.error("Sammlung:", e); }
   }
 
-  const api = { gehoert, blockVon, geordnet, baueModul, zielTeil, standVon, blockLaden, ladenFuer, modul, bild, vorspann, nachAufgabe, oeffnen, block,
+  const api = { gehoert, blockVon, geordnet, baueModul, KATALOG, MUSTER_WEG, katalogThema, zielTeil, standVon, blockLaden, ladenFuer, modul, bild, vorspann, nachAufgabe, oeffnen, block,
                 _fertig: blockFertig };
   root.GENSAMMLUNG = api;
   if (typeof module === "object" && module.exports) module.exports = api;
