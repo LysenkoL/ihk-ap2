@@ -537,7 +537,7 @@ window.GENFINDER = (function () {
     feld.setAttribute("aria-controls", "stSucheTreffer");
     f.appendChild(feld);
     const x = el("button", "st-sx"); x.type = "button"; x.hidden = true;
-    x.setAttribute("aria-label", "Suche leeren");
+    x.setAttribute("aria-label", "Очистить поиск");
     x.innerHTML = ik("zu", 16);
     f.appendChild(x);
     w.appendChild(f);
@@ -555,31 +555,43 @@ window.GENFINDER = (function () {
     box.setAttribute("aria-live", "polite");
     w.appendChild(box);
 
-    let warte = null;
+    let warte = null, fokusOhneErgebnis = false;
+    function ausblenden(ev, fokus) {
+      clearTimeout(warte);
+      if (box.hidden && vor.hidden) return;
+      ev.preventDefault(); ev.stopPropagation();
+      box.hidden=true;vorschlaege(false);
+      if (fokus) {
+        fokusOhneErgebnis=true; feld.focus({preventScroll:true}); fokusOhneErgebnis=false;
+      }
+    }
     feld.addEventListener("input", () => {
       x.hidden = !feld.value;
       clearTimeout(warte);
       warte = setTimeout(() => zeigen(feld.value), 90);
     });
+    feld.addEventListener("click",()=>{ if(box.hidden && feld.value.trim()) zeigen(feld.value); });
     feld.addEventListener("focus", () => {
+      if (fokusOhneErgebnis) return;
       if (feld.value.trim()) zeigen(feld.value);
       else vorschlaege(true);
     });
     feld.addEventListener("keydown", ev => {
-      if (ev.key === "Escape") { feld.value = ""; x.hidden = true; zeigen(""); vorschlaege(false); }
+      if (ev.key === "Escape") ausblenden(ev, false);
       else if (ev.key === "Enter") {
         ev.preventDefault();
         const erst = box.querySelector(".fd-treffer");
-        if (erst) erst.click();
+        if (!box.hidden && erst) erst.click();
+        else if (feld.value.trim()) zeigen(feld.value);
       } else if (ev.key === "ArrowDown") {
         const erst = box.querySelector(".fd-treffer, .fd-mehr");
-        if (erst) { ev.preventDefault(); erst.focus(); }
+        if (!box.hidden && erst) { ev.preventDefault(); erst.focus(); }
       }
     });
     box.addEventListener("keydown", ev => {
       if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Escape") return;
       ev.preventDefault();
-      if (ev.key === "Escape") { feld.focus(); return; }
+      if (ev.key === "Escape") { ausblenden(ev, true); return; }
       const alle = [...box.querySelectorAll(".fd-treffer, .fd-mehr")];
       const i = alle.indexOf(document.activeElement);
       const n = ev.key === "ArrowDown" ? alle[i + 1] : alle[i - 1];
@@ -610,7 +622,7 @@ window.GENFINDER = (function () {
 
   /* „/“ springt ins Suchfeld — am Schreibtisch der schnellste Weg */
   document.addEventListener("keydown", ev => {
-    if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.defaultPrevented || ev.isComposing || ev.repeat || ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector("dialog[open]")) return;
     const a = document.activeElement;
     if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable)) return;
     const s = $("scStart");

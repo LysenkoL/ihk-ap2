@@ -258,7 +258,7 @@
     if (!daten()) return;
     if (opt && opt.karten) { kartenStarten(); return; }
     UI.tab = "liste";
-    if (id) { UI.suche = ""; UI.ap = "alle"; UI.gebiet = ""; }
+    if (id || opt?.nachschlagen) { UI.suche = ""; UI.ap = "alle"; UI.gebiet = ""; }
     zeichnen(); zeigen();
     root.scrollTo(0, 0);
     if (id) setTimeout(() => {
@@ -304,23 +304,23 @@
     schalter.append(cb, el("span", null, "Begriffe in Aufgaben unterstreichen"));
     kopf.appendChild(schalter);
     const st = el("div", "steuer");
-    const k = el("button", "btn primary", "20 Begriffe üben");
+    const k = el("button", "btn", "20 Begriffe üben");
     k.type = "button"; k.onclick = kartenStarten;
     st.appendChild(k);
     kopf.appendChild(st);
-    box.appendChild(kopf);
 
     /* Suche und Filter */
     const leiste = el("div", "gl-leiste");
     const feld = el("div", "gl-sfeld");
     const inp = el("input"); inp.type = "search"; inp.id = "glSuche";
-    inp.placeholder = "Suchen: deutsch oder russisch, z. B. Tilgung, gewährleisten, окупаемость";
+    inp.setAttribute("aria-label", "Слово или термин на немецком или русском");
+    inp.placeholder = "Слово или термин · DE ↔ RU";
     inp.value = UI.suche || ""; inp.autocomplete = "off";
     inp.oninput = () => { UI.suche = inp.value; listeZeichnen(); };
     feld.appendChild(inp);
     leiste.appendChild(feld);
     const chips = el("div", "gl-chips");
-    [["alle", "alle"], ["mein", "Meine Wörter" + (zahlMein() ? " " + zahlMein() : "")], ["1", "AP1"], ["1+2", "AP1+2"], ["2", "AP2"], ["lernen", "noch lernen"]].forEach(([k2, t]) => {
+    [["alle", "Все"], ["mein", "Мои слова" + (zahlMein() ? " " + zahlMein() : "")], ["1", "AP1"], ["1+2", "AP1+2"], ["2", "Только AP2"], ["lernen", "К повторению"]].forEach(([k2, t]) => {
       const c = el("button", "gl-chip" + (UI.ap === k2 ? " an" : ""), t);
       c.type = "button";
       c.onclick = () => { UI.ap = k2; merkeUI(); chips.querySelectorAll(".gl-chip").forEach(x => x.classList.toggle("an", x === c)); listeZeichnen(); };
@@ -334,6 +334,9 @@
     chips.appendChild(sel);
     leiste.appendChild(chips);
     box.appendChild(leiste);
+    const mehr = el("details","gl-karte gl-hilfe");
+    mehr.append(el("summary",null,"Карточки слов, статистика и настройки"),kopf);
+    box.appendChild(mehr);
     const info = el("p", "gl-info"); info.id = "glInfo";
     box.appendChild(info);
     const ul = el("ul", "gl-liste"); ul.id = "glListe";

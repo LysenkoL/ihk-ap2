@@ -368,8 +368,11 @@
     });
     box.appendChild(el("p","lw-muted","Это наблюдения по решённым заданиям. Квиз, самостоятельное решение и самооценка показываются отдельно; прогноз экзамена из них не рассчитывается."));
   }
+  function modusBeimOeffnen(st,id) {
+    return st.sessions?.[id]?.mode || st.profile?.mode || "erklaert";
+  }
   function lesson(w,u) {
-    const mode=(state.profile||{}).mode||"erklaert";
+    const mode=modusBeimOeffnen(state,u.id);
     const session=beginnen(u.id,mode);
     const intro=card(w,u.title);intro.appendChild(el("p","lw-muted",u.area+" · авторское занятие · около "+u.minutes+" минут"));
     intro.appendChild(el("p",null,u.why));
@@ -482,7 +485,7 @@
     fertig.sort((a,b)=>zeit(b.id)-zeit(a.id));
     return {gesamt:liste.length,erledigt:fertig.length,letztes:fertig[0]?.title || ""};
   }
-  const api={next,erledigtStand,fortschritt,sessionMinutes,oeffnen,letzterEntwurf,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
+  const api={next,erledigtStand,fortschritt,modusBeimOeffnen,sessionMinutes,oeffnen,letzterEntwurf,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
     beginnen,entwurf,hilfe,abgeben,rubrik,abschliessen,erneut,markieren,statusText,pruefungsPlan,quelle,startThema,themaInfo,aufgabeStand,aufgabenZeigen,
     fehler:()=>readError||saveError};
   root.GENLERNWEG=api;

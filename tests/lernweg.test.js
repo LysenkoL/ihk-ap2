@@ -164,3 +164,5 @@ console.log("Lernweg recommendation and recovery verified");
 assert.ok(C.fortschritt().erledigt >= 2, "read and self-assessed lessons count on the dashboard");
 assert.doesNotThrow(()=>C.letzterEntwurf(), "existing sessions do not prevent dashboard refresh");
 assert.notEqual(C.empfehlung({ohneWieder:true}).ziel.task,"lesen","persisted completion is not put first again");
+assert.equal(W.modusBeimOeffnen({profile:{mode:"erklaert"},sessions:{lesen:{mode:"pruefung"}}},"lesen"),"pruefung","continue independent draft in original mode");
+assert.equal(W.modusBeimOeffnen({profile:{mode:"hilfe"},sessions:{}},"lesen"),"hilfe","use profile only for a new attempt");

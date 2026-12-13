@@ -1434,7 +1434,14 @@
     kopf.appendChild(el("p", "sq-klein", Z.geloest + " von " + Z.gesamt + " gelöst" + (Z.versucht ? " · " + Z.versucht + " angefangen" : "") +
       " · Ergebnis vorhersagen: " + Z.vorhersage.geloest + " von " + Z.vorhersage.gesamt + " richtig"));
     const st = el("div", "sq-steuer");
-    const w = el("button", "btn primary", Z.geloest ? "Weiter üben" : "Erste Aufgabe"); w.type = "button";
+    const entwurf = A.filter(a => S[a.id] && !S[a.id].ok && String(S[a.id].code || "").trim())
+      .sort((a,b) => (S[b.id].t || 0) - (S[a.id].t || 0))[0];
+    if (entwurf) {
+      const weiter = el("button", "btn primary", "Черновик: " + entwurf.titel);
+      weiter.type = "button"; weiter.onclick = () => oeffnen({id:entwurf.id});
+      st.appendChild(weiter);
+    }
+    const w = el("button", entwurf ? "btn" : "btn primary", Z.geloest ? "Следующая нерешённая" : "Первая нерешённая"); w.type = "button";
     w.onclick = () => oeffnen({ weiter: true });
     const vh = el("button", "btn", "Ergebnis vorhersagen"); vh.type = "button"; vh.onclick = () => oeffnen({ vorhersage: true });
     const fr = el("button", "btn", "Freies SQL"); fr.type = "button"; fr.onclick = () => oeffnen({ sandkasten: true });

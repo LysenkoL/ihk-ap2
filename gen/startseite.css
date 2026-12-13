@@ -429,7 +429,7 @@ mark.fd-mark{background:color-mix(in srgb,var(--warn) 28%,transparent); color:in
   border-radius:10px; background:var(--card); color:var(--pruefer);
 }
 .kopf .st-global-find .st-nav-ico { display:flex }
-body.kompakt:has(#scBogen:not([hidden])) .st-global-find { display:none }
+body:has(#scBogen:not([hidden])) .st-global-find { display:none }
 #scStart.st-studio .st-kopf {
   padding:clamp(12px,2.7vw,23px); border-radius:19px;
   border-color:var(--studio-line); background:var(--studio-paper);
@@ -646,4 +646,113 @@ body:has(#scAzubi:not([hidden])) .st-global-find { display:none }
   #scStart.st-studio .st-desk .st-hknopf { font-size:12px; line-height:1.13; max-width:110px }
   #scStart.st-studio .st-desk .st-work-more { grid-area:progress; justify-self:start; min-height:32px; padding:3px 4px }
   #scStart.st-studio .st-desk .st-last-done { grid-area:last }
+}
+
+/* Exactly one search affordance per screen. Combine the two header rows on
+   wide screens, and keep search results out of the layout flow. */
+@media screen {
+  body:has(#scStart:not([hidden])) .kopf #stGlobalFind { display:none }
+  #scStart.st-studio .st-suche { z-index:39 }
+  #scStart.st-studio #stSucheFeld { padding-block:8px; min-height:42px }
+  #scStart.st-studio :is(.st-streffer,.st-svor) {
+    position:absolute; inset:100% 0 auto; margin:5px 0 0;
+    max-height:min(65vh,460px); overflow:auto;
+  }
+  #scStart.st-studio .st-svor {
+    background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:6px;
+  }
+  #scStart.st-studio .st-work-more { min-height:44px }
+}
+@media screen and (min-width:1000px) {
+  #scStart.st-studio { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr); column-gap:12px }
+  #scStart.st-studio > :not(#stNav):not(#stSuche) { grid-column:1/-1 }
+  #scStart.st-studio #stNav { grid-column:1; grid-row:1 }
+  #scStart.st-studio #stSuche { grid-column:2; grid-row:1; align-self:center; margin-bottom:12px }
+}
+@media screen {
+  body:has(#scStart:not([hidden])) .kopf { border-bottom:1px solid var(--rule) }
+  body:has(#scStart:not([hidden])) :is(#kmKnopf,#kmFach,#btnTheme,#schalterKatalog) { display:none }
+  #stStartTitel { margin:0; text-transform:uppercase }
+  .st-tile-chevron { color:var(--muted); font-size:17px; margin-left:auto }
+  #scStart.st-studio .st-work-txt { flex:1 1 auto }
+}
+@media screen and (max-width:700px) {
+  #scStart.st-studio .st-work-tile strong { font-size:14px; line-height:1.16 }
+  #scStart.st-studio .st-work-tile small { font-size:12px; line-height:1.15 }
+}
+@media screen and (max-width:345px) {
+  #scStart.st-studio .st-work-icon { display:none }
+}
+
+/* A recognisable workshop palette, without changing exam sheets or layout. */
+@media screen {
+  #scStart.st-studio .st-kopf {
+    background:linear-gradient(155deg,var(--studio-paper),var(--card) 64%);
+    box-shadow:0 12px 30px #172a5210, 0 1px 3px #172a520a;
+  }
+  #stStartTitel {
+    font:780 clamp(21px,3vw,30px)/1.07 var(--body);
+    color:var(--ink); letter-spacing:-.04em; text-transform:none;
+  }
+  #scStart.st-studio .st-top-count {
+    padding:4px 8px; border-radius:999px; background:var(--card); border:1px solid var(--studio-line);
+    color:var(--studio-accent);
+  }
+  #scStart.st-studio .st-desk .st-heute {
+    background:linear-gradient(115deg,var(--studio-tint),var(--studio-paper));
+    border-color:var(--studio-line);
+  }
+  #scStart.st-studio .st-desk .st-hknopf { background:#173968; color:#fff; border-color:#173968 }
+  #scStart.st-studio .st-desk .st-hknopf:hover { background:#204a85 }
+  .st-route-progress {
+    width:100%; min-width:0; height:4px; appearance:none; border:0; border-radius:999px;
+    flex:1 0 100%; overflow:hidden; background:var(--studio-line); color:var(--studio-accent);
+  }
+  .st-route-progress::-webkit-progress-bar { background:var(--studio-line) }
+  .st-route-progress::-webkit-progress-value { background:var(--studio-accent); border-radius:999px }
+  .st-route-progress::-moz-progress-bar { background:var(--studio-accent); border-radius:999px }
+  .st-group-name { display:flex; align-items:center; gap:9px; min-width:0 }
+  .st-work-group { --work-accent:#216352; --work-line:#b8ddcf }
+  .st-work-group[data-group=wissen] { --work-accent:#754311; --work-line:#eac898 }
+  .st-work-group[data-group=pruefung] { --work-accent:#224685; --work-line:#bacdef }
+  .st-work-group[data-group=extra] { --work-accent:#61368a; --work-line:#dbc7f0 }
+  [data-theme="dunkel"] .st-work-group { --work-accent:#99d9c0; --work-line:#407461 }
+  [data-theme="dunkel"] .st-work-group[data-group=wissen] { --work-accent:#f0bb80; --work-line:#805a31 }
+  [data-theme="dunkel"] .st-work-group[data-group=pruefung] { --work-accent:#abc9fa; --work-line:#45659b }
+  [data-theme="dunkel"] .st-work-group[data-group=extra] { --work-accent:#dfbaff; --work-line:#70538f }
+  #scStart.st-studio .st-work-group {
+    border-color:var(--studio-line); border-top:3px solid var(--work-line);
+    background:linear-gradient(155deg,var(--work-tint),var(--card) 47%);
+  }
+  .st-group-icon {
+    width:33px; height:33px; display:grid; place-items:center; flex:none;
+    color:var(--work-accent); border:1px solid var(--work-line); border-radius:10px;
+    background:var(--card);
+  }
+  #scStart.st-studio .st-work-tile { background:var(--card); box-shadow:0 1px 2px #14253c0a }
+  #scStart.st-studio .st-work-icon { color:var(--work-accent) }
+  #scStart.st-studio .st-work-tile:hover, #scStart.st-studio .st-work-tile:focus-visible {
+    border-color:var(--work-accent); background:var(--work-tint);
+  }
+  #scStart.st-studio .st-work-tile:active { background:var(--work-tint) }
+  #scStart.st-studio .st-work-head h2 { font-weight:760 }
+}
+@media screen and (max-width:700px) {
+  #scStart.st-studio .st-desk .st-heute {
+    grid-template-areas:"label action" "topic action" "progress progress" "rail rail" "last last";
+  }
+  #scStart.st-studio .st-route-progress { grid-area:rail; margin-bottom:2px }
+  .st-group-icon { width:27px; height:27px; border-radius:7px }
+  .st-group-icon svg { width:15px; height:15px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #scStart.st-studio :is(.st-work-tile,.st-tab,.st-hknopf) {
+    transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease;
+  }
+  #scStart.st-studio :is(.st-work-tile,.st-tab,.st-hknopf):active { transform:scale(.985) }
+  .st-work-dialog[open] { animation:st-picker-in .16s ease-out both }
+  @keyframes st-picker-in {
+    from { opacity:0; transform:translateY(7px) }
+    to { opacity:1; transform:none }
+  }
 }
