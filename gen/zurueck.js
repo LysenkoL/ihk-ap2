@@ -139,6 +139,11 @@ window.GENZURUECK = (function () {
 
   function einhaengen() {
     knopfBauen();
+    /* A reload displays the home screen. Do not retain a stale screen ID
+       for this visible entry, or Back from the next exercise reopens it. */
+    if (sichtbar() === "scStart" && history.state?.ihk && history.state.seite !== "scStart") {
+      try { history.replaceState({ihk:1,seite:"scStart"},"",location.hash || ""); } catch (e) { }
+    }
 
     /* schirm() umhüllen: Knopf nachziehen und Verlauf mitschreiben */
     const alt = window.schirm;

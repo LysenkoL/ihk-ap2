@@ -51,6 +51,28 @@
     return r;
   }
 
+  /** First documented blind strict attempt per sheet; an earlier exposure
+      makes any later retake a useful drill, not an independent benchmark. */
+  function kontrollVersuche(module, zustandVon, auswertung, bereichVon) {
+    const r = {ga1:[],ga2:[],wiso:[]};
+    for (const m of module || []) {
+      if (!m || !ORIGINAL.test(m.id || "")) continue;
+      const b = bereichVon ? bereichVon(m) : m.id.split("-")[0];
+      if (!r[b]) continue;
+      const z=zustandVon(m.id) || {};
+      const archiv=(Array.isArray(z.versuche) ? z.versuche : []).filter(Boolean)
+        .slice().sort((x,y)=>(x.zustand?.start || x.d || 0)-(y.zustand?.start || y.d || 0));
+      const erster=archiv[0];
+      const stand=erster ? erster.zustand : z;
+      if (!stand || stand.modus!=="pruefung" || stand.uhrArt!=="streng" || !stand.abgegeben) continue;
+      if (Object.values(stand.hilfe||{}).some(h=>h && (h.vorAntwort || h.nachLoesung))) continue;
+      const a=erster ? {fertig:erster.n>0 && erster.bewertet===erster.n,prozent:erster.prozent} : auswertung?.(m,z);
+      if (a && a.fertig && Number.isFinite(a.prozent))
+        r[b].push({id:m.id,kurz:m.kurz||m.id,d:erster?.d || z.zuletzt || 0,prozent:a.prozent,aktuell:!erster});
+    }
+    return r;
+  }
+
   /** Среднее последних n попыток: { punkte, anzahl, versuche } или null */
   function teilWert(liste, n) {
     const l = (liste || []).filter(v => v && Number.isFinite(v.prozent)).slice().sort((a, b) => (b.d || 0) - (a.d || 0)).slice(0, n || ANZAHL);
@@ -128,7 +150,7 @@
 
   /** Всё для карточки и экрана */
   function stand(o) {
-    const erg = ergebnisse(o.module, o.zustandVon, o.auswertung, o.bereichVon);
+    const erg = kontrollVersuche(o.module, o.zustandVon, o.auswertung, o.bereichVon);
     const teile = TEILE.map(t => {
       const w = teilWert(erg[t.id]);
       return Object.assign({}, t, { wert: w, punkte: w ? w.punkte : null, stufe: stufe(w ? w.punkte : null) });
@@ -138,7 +160,7 @@
     return { teile, werte, regel: regel(werte), zuerst: zuerst(werte) };
   }
 
-  const api = { TEILE, ANZAHL, ergebnisse, teilWert, stufe, regel, zuerst, teileVonThema, schwacheThemen, naechsteProbe, stand };
+  const api = { TEILE, ANZAHL, ergebnisse, kontrollVersuche, teilWert, stufe, regel, zuerst, teileVonThema, schwacheThemen, naechsteProbe, stand };
 
   /* ======================================================================
      Оформление
@@ -164,7 +186,7 @@
       a.laden().then(p => { paketDa = !!p; laedt = false; if (p) f(); }).catch(() => { laedt = false; });
     }
     function wertText(t) {
-      return t.punkte == null ? "нет данных" : fmt(t.punkte) + " / 100 · " + t.stufe.note.text;
+      return t.punkte == null ? "нет данных" : fmt(t.punkte) + " / 100 · " + t.wert.anzahl + " бланк(а)";
     }
     function balken(t) {
       const b = el("span", "nv-balken"), f = el("span", "nv-fuell " + t.stufe.farbe);
@@ -182,7 +204,7 @@
       k.replaceChildren();
       const kopf = el("div", "nv-kopf");
       kopf.appendChild(el("h3", "nv-titel", "Мой уровень по частям"));
-      kopf.appendChild(el("span", "nv-quelle", "по пробным экзаменам"));
+      kopf.appendChild(el("span", "nv-quelle", "первые строгие попытки"));
       k.appendChild(kopf);
       const ul = el("ul", "nv-teile");
       st.teile.forEach(t => {
@@ -290,7 +312,7 @@
 
       /* 1. Части */
       const c1 = karte(w, "Мой уровень по частям");
-      c1.appendChild(el("p", null, "Балл части — среднее последних " + ANZAHL + " полностью оценённых пробных экзаменов этой части (из 100). Квизы и тренажёры в балл не входят: они завысили бы уровень."));
+      c1.appendChild(el("p", null, "Контрольный результат — среднее не более " + ANZAHL + " первых строгих попыток по разным бланкам, без подсмотренного решения. Письменные ответы оцениваются самостоятельно по критериям. Учебные и повторные попытки остаются в истории бланков."));
       st.teile.forEach(t => {
         const box = el("div", "nv-teilbox " + t.stufe.farbe);
         const z = el("div", "nv-zeile");

@@ -314,25 +314,6 @@ mark.fd-mark{background:color-mix(in srgb,var(--warn) 28%,transparent); color:in
   #scStart table.prio td:last-child{justify-self:end}
 }
 
-/* Mobil gibt es einen Einstieg; die bisherigen Werkzeuge bleiben erreichbar. */
-#scStart .st-mobil, #scStart .st-hlabel-mobile { display:none }
-@media screen and (max-width:700px) {
-  #scStart.st-mobile-ready:not(.st-details-open) > :not(#stSuche):not(#stKopf),
-  #scStart.st-mobile-ready:not(.st-details-open) #htKarte,
-  #scStart.st-mobile-ready:not(.st-details-open) #nvKarte,
-  #scStart.st-mobile-ready:not(.st-details-open) .st-hzusatz,
-  #scStart.st-mobile-ready:not(.st-details-open) .st-kacheln { display:none }
-  #scStart .st-mobil { display:grid; gap:9px; margin-top:17px }
-  #scStart .st-hkopf .st-hlabel:first-child { display:none }
-  #scStart .st-hkopf .st-hlabel-mobile { display:inline; order:-1 }
-  #scStart .st-mobil-title { margin:0; font-size:14px; line-height:1.35 }
-  #scStart .st-mobil-teile { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
-  #scStart .st-mobil .btn { min-height:44px; padding:7px; border-radius:8px;
-    font-family:var(--body); text-transform:none; letter-spacing:0; font-size:14px }
-  #scStart .st-mobil-mehr { margin-top:3px; background:var(--field) }
-}
-@media print { #scStart .st-mobil, #scStart .st-hlabel-mobile { display:none !important } }
-
 /* ============================================================ Telefon ==== */
 @media (max-width:700px){
   #scStart{padding:12px 12px 90px}
@@ -416,3 +397,158 @@ mark.fd-mark{background:color-mix(in srgb,var(--warn) 28%,transparent); color:in
 #scStart .pwa-box{font-size:13.5px; line-height:1.55}
 #scStart .pwa-box h3{font-size:15px}
 #scStart p.hint{font-size:13px}
+
+/* Arbeitsbereich: gleiches Inhaltsmodell auf Telefon und Desktop. */
+#scStart.st-studio {
+  --studio-accent:#155849;
+  --studio-tint:#e4f2eb;
+  --studio-paper:#f6faf8;
+  --studio-line:#d8e6e1;
+  max-width:1100px;
+}
+[data-theme="dunkel"] #scStart.st-studio {
+  --studio-accent:#99d9c0;
+  --studio-tint:#193a32;
+  --studio-paper:#142923;
+  --studio-line:#305449;
+}
+.st-nav {
+  display:flex; flex-wrap:wrap; gap:5px;
+  padding:6px; margin:0 0 12px; background:var(--card);
+  border:1px solid var(--rule); border-radius:14px;
+}
+.st-tab {
+  display:flex; flex:1 1 0; min-width:0; align-items:center; justify-content:center;
+  gap:7px; padding:7px 10px; min-height:44px; border:0; border-radius:9px;
+  color:var(--muted); background:transparent; font:600 14px/1.2 var(--body); cursor:pointer;
+}
+.st-tab:hover,.st-tab[aria-current="page"] { color:var(--studio-accent); background:var(--studio-tint) }
+.st-tab .st-nav-ico { flex:none; display:flex }
+.kopf .st-global-find {
+  flex:none; display:inline-grid; place-items:center; width:44px; height:44px; padding:0;
+  border-radius:10px; background:var(--card); color:var(--pruefer);
+}
+.kopf .st-global-find .st-nav-ico { display:flex }
+body.kompakt:has(#scBogen:not([hidden])) .st-global-find { display:none }
+#scStart.st-studio .st-kopf {
+  padding:clamp(12px,2.7vw,23px); border-radius:19px;
+  border-color:var(--studio-line); background:var(--studio-paper);
+}
+#scStart.st-studio .st-top-line {
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  flex-wrap:wrap; margin-bottom:13px;
+}
+.st-top-label { color:var(--studio-accent); font:700 11px/1.4 var(--body); letter-spacing:.11em }
+.st-top-count { color:var(--muted); font:600 12px/1.4 var(--body); font-variant-numeric:tabular-nums }
+.st-desk { display:grid; grid-template-columns:minmax(0,1.52fr) minmax(0,1fr); gap:12px }
+#scStart.st-studio .st-heute {
+  margin:0; padding:clamp(15px,3vw,26px); border-radius:15px; background:var(--studio-tint);
+  border:1px solid var(--studio-line);
+}
+#scStart.st-studio .st-hlabel { color:var(--studio-accent) }
+#scStart.st-studio .st-htitel {
+  font:750 clamp(22px,3.8vw,33px)/1.14 var(--body);
+  letter-spacing:-.03em; margin:8px 0 4px; display:block; overflow-wrap:anywhere;
+}
+#scStart.st-studio .st-hwarum { font-size:14px }
+#scStart.st-studio .st-hknopf { min-height:46px; border-radius:9px }
+.st-desk-aside {
+  padding:clamp(13px,2.8vw,22px); border:1px solid var(--studio-line);
+  border-radius:15px; background:var(--card); min-width:0;
+}
+.st-desk-aside h2,.st-quick h2 { margin:4px 0; font:700 17px/1.22 var(--body) }
+.st-desk-aside p { margin:7px 0 11px; color:var(--muted); overflow-wrap:anywhere }
+.st-desk-aside .st-quiet { min-height:44px }
+.st-quick { margin-top:17px }
+.st-quick h2 { margin-bottom:8px }
+.st-part-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:9px 0 0 }
+.st-part-card {
+  display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:62px;
+  padding:10px 12px; border:1px solid var(--studio-line); border-radius:11px;
+  color:var(--ink); background:var(--card); text-align:left; font:inherit; cursor:pointer;
+  overflow-wrap:anywhere;
+}
+.st-part-card:hover { border-color:var(--studio-accent); background:var(--studio-tint) }
+.st-part-card strong { color:var(--studio-accent); font-size:16px; line-height:1 }
+.st-part-ru,.st-part-de,.st-part-min { font-size:13px; line-height:1.26 }
+.st-part-de { color:var(--muted) }
+.st-part-min { margin-top:auto; padding-top:5px; font-size:12px; font-weight:650 }
+.st-view-head h1 { font:750 clamp(24px,4vw,36px)/1.13 var(--body); margin:0; letter-spacing:-.025em }
+.st-view-head p { color:var(--muted); margin:5px 0 14px }
+#scStart.st-studio:not([data-st-view="mehr"]) > :not(#stNav):not(#stSuche):not(#stKopf),
+#scStart.st-studio:not([data-st-view="mehr"]) #htKarte,
+#scStart.st-studio:not([data-st-view="exam"]) #nvKarte,
+#scStart.st-studio:not([data-st-view="heute"]) :is(.st-desk,.st-quick),
+#scStart.st-studio[data-st-view="heute"] .st-kacheln,
+#scStart.st-studio .st-view-head,
+#scStart.st-studio[data-st-view="themen"] .st-kachel:not([data-area="themen"]),
+#scStart.st-studio[data-st-view="exam"] .st-kachel:not([data-area="exam"]),
+#scStart.st-studio[data-st-view="fehler"] .st-kachel:not([data-area="fehler"]) { display:none }
+#scStart.st-studio[data-st-view="themen"] .st-view-head[data-view="themen"],
+#scStart.st-studio[data-st-view="exam"] .st-view-head[data-view="exam"],
+#scStart.st-studio[data-st-view="fehler"] .st-view-head[data-view="fehler"],
+#scStart.st-studio[data-st-view="mehr"] .st-view-head[data-view="mehr"] { display:block }
+#scStart.st-studio .st-kachel { min-height:64px; background:var(--card); border-color:var(--studio-line) }
+#scStart.st-studio .st-kachel:hover { background:var(--studio-tint); border-color:var(--studio-accent) }
+#scStart.st-studio .st-kachel .st-ku { white-space:normal; overflow-wrap:anywhere; display:block }
+#scStart.st-studio .st-block { scroll-margin-top:68px }
+#scStart .fd-treffer:focus-visible { outline:2px solid var(--pruefer); outline-offset:-2px }
+@media screen and (min-width:1000px) {
+  #scStart.st-studio { padding-left:204px; position:relative }
+  #scStart.st-studio .st-nav {
+    position:absolute; width:174px; left:14px; top:18px; flex-direction:column;
+    box-shadow:var(--st-schatten);
+  }
+  #scStart.st-studio .st-tab { justify-content:flex-start; gap:11px; padding-inline:12px }
+}
+@media screen and (max-width:700px) {
+  #scStart.st-studio .st-nav {
+    position:fixed; z-index:38; inset:auto 0 0; margin:0;
+    padding:4px 5px max(5px,env(safe-area-inset-bottom)); border-radius:0;
+    border-width:1px 0 0; box-shadow:0 -4px 14px #0001;
+  }
+  #scStart.st-studio .st-tab { flex-direction:column; gap:4px; font-size:11px; padding:4px 2px }
+  .st-desk { display:flex; flex-direction:column; gap:9px }
+  .st-quick { margin-top:12px }
+  #scStart.st-studio .st-kopf { display:flex; flex-direction:column }
+  #scStart.st-studio .st-top-line { order:-5 }
+  #scStart.st-studio .st-desk { display:contents }
+  #scStart.st-studio .st-heute { order:-4 }
+  #scStart.st-studio .st-quick { order:-3; margin-bottom:11px }
+  #scStart.st-studio .st-desk-aside { order:-2 }
+  #scStart.st-studio .st-view-head { order:-3 }
+  .st-part-card { padding:9px 7px; min-height:58px }
+  .st-part-grid:not(.st-part-short) { grid-template-columns:1fr }
+  .st-part-grid:not(.st-part-short) .st-part-card { padding:10px; min-height:64px }
+  .st-part-short .st-part-ru { font-size:10px }
+  #scStart.st-studio .fd-treffer { position:relative; flex-wrap:wrap; align-items:flex-start }
+  #scStart.st-studio .fd-typ { display:inline; margin-left:43px; margin-top:-6px }
+  #scStart.st-studio .fd-txt { flex-basis:calc(100% - 43px) }
+}
+@media print {
+ .st-nav,.kopf .st-global-find { display:none !important }
+}
+.st-mini-plan { display:flex; flex-wrap:wrap; gap:4px 12px; margin:9px 0 0; padding:0;
+  list-style:none; color:var(--muted); font:600 12px/1.35 var(--body); counter-reset:studio-step }
+.st-mini-plan li::before { counter-increment:studio-step; content:counter(studio-step) ". "; color:var(--studio-accent) }
+body:has(#scAzubi:not([hidden])) .st-global-find { display:none }
+#scStart.st-studio { overflow-anchor:none }
+.st-topic-filter { display:flex; flex-wrap:wrap; gap:5px }
+#scStart.st-studio .st-topic-filter .btn { min-height:44px; padding-inline:10px }
+#scStart.st-studio .st-topic-filter [aria-pressed="true"] { color:var(--studio-accent); background:var(--studio-tint); border-color:var(--studio-accent) }
+#scStart[data-st-view=themen][data-st-topic=basis] .st-kachel:not([data-topic=basis]),
+#scStart[data-st-view=themen][data-st-topic=programm] .st-kachel:not([data-topic=programm]),
+#scStart[data-st-view=themen][data-st-topic=modelle] .st-kachel:not([data-topic=modelle]),
+#scStart[data-st-view=themen][data-st-topic=wiso] .st-kachel:not([data-topic=wiso]),
+#scStart[data-st-view=themen][data-st-topic=schnell] .st-kachel:not([data-topic=schnell]) { display:none }
+
+/* Authoring/learning screens only. Keep the exam sheet and print layout neutral. */
+@media screen {
+  :is(#scLernweg,#scPraxis,#scNormal,#scCode,#scLernen,#scNiveau,#scWieder,#scAnalyse) .btn {
+    border-radius:9px; text-transform:none; letter-spacing:0;
+    font-family:var(--body); font-size:14px; min-height:44px;
+  }
+  :is(#scLernweg,#scPraxis,#scNormal,#scCode,#scLernen) :is(.lw-card,.px-card,.normal-card,.code-card,.ln-karte) {
+    border-radius:14px;
+  }
+}

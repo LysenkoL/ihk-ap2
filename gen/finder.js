@@ -323,9 +323,18 @@ window.GENFINDER = (function () {
   let INDEX = null;
   function index() {
     const mitAz = !!(window.GENAZUBI && window.GENAZUBI.paket());
-    if (INDEX && INDEX._az === mitAz) return INDEX;
-    INDEX = [].concat(bereiche(), werkzeuge(), themen(), pruefungen(), katalog(), kompendium(), spickzettel(), aufgabentypen(), azubi(), glossar());
-    INDEX._az = mitAz;
+    const katalogWege = G() && G().suchWege ? G().suchWege() : [];
+    if (INDEX && INDEX._az === mitAz && INDEX._anzahl === katalogWege.length) return INDEX;
+    const direkt = katalogWege.map(r => ({
+      typ:"werkzeug", titel:r.name, unter:r.info, ikon:r.ik, worte:r.worte,
+      bonus:18, tun:r.tun, route:true
+    }));
+    const aliases = new Set(direkt.map(r => norm(r.titel)));
+    const versteckt = new Set(["Themen-Radar", "Prüfungskatalog öffnen", "Themen AP2 — erklärt, mit Quiz", "Echte AP2-Prüfungen"].map(norm));
+    const alt = bereiche().concat(werkzeuge()).filter(r => !aliases.has(norm(r.titel)) &&
+      !versteckt.has(norm(r.titel)) && !/^Prognose-Prüfung /.test(r.titel));
+    INDEX = [].concat(direkt, alt, themen(), pruefungen(), katalog(), kompendium(), spickzettel(), aufgabentypen(), azubi(), glossar());
+    INDEX._az = mitAz; INDEX._anzahl = katalogWege.length;
     INDEX.forEach(e => { e._t = norm(e.titel); e._u = norm(e.unter); e._w = norm(e.worte); });
     return INDEX;
   }
@@ -351,12 +360,12 @@ window.GENFINDER = (function () {
 
   /* ------------------------------------------------------------ Suche --- */
   const GRUPPEN = [
-    { typen: ["bereich", "werkzeug"], name: "Bereiche & Werkzeuge", max: 5 },
-    { typen: ["thema"], name: "Themen AP2 — erklärt", max: 4 },
-    { typen: ["pruefung"], name: "Prüfungen", max: 4 },
-    { typen: ["azubi"], name: "Azubi-Navigator", max: 4 },
+    { typen: ["bereich", "werkzeug"], name: "Тренажёры & разделы", max: 5 },
+    { typen: ["thema"], name: "Темы AP2", max: 4 },
+    { typen: ["pruefung"], name: "Бланки", max: 4 },
+    { typen: ["azubi"], name: "Задания из бланков", max: 4 },
     { typen: ["katalog"], name: "Prüfungskatalog", max: 3 },
-    { typen: ["glossar"], name: "Fachbegriffe DE → RU", max: 3 },
+    { typen: ["glossar"], name: "Термины DE → RU", max: 3 },
     { typen: ["komp"], name: "Kompendium", max: 4 },
     { typen: ["spick"], name: "Spickzettel", max: 4 },
     { typen: ["vorlage"], name: "Aufgabentypen — neu würfeln", max: 4 }
@@ -378,7 +387,7 @@ window.GENFINDER = (function () {
   }
 
   /* ---------------------------------------------------------- Anzeige --- */
-  let feld = null, box = null, letzte = "";
+  let feld = null, box = null, letzte = "", zurueck = null;
 
   function zeile(e, q, mitTyp) {
     const b = el("button", "fd-treffer");
@@ -394,7 +403,11 @@ window.GENFINDER = (function () {
     else if (e.unter) tx.appendChild(el("span", "fd-u", e.unter));
     b.appendChild(tx);
     if (mitTyp) b.appendChild(el("span", "fd-typ", TYPNAME[e.typ] || ""));
-    b.onclick = () => { schliessen(); e.tun(q); };
+    b.dataset.result = e.typ + ":" + e.titel;
+    b.onclick = () => {
+      zurueck = { q, pos:window.scrollY, id:b.dataset.result, weg:false };
+      schliessen(); e.tun(q);
+    };
     return b;
   }
 
@@ -408,7 +421,10 @@ window.GENFINDER = (function () {
     const r = suchen(q);
 
     if (!r.anzahl) {
-      box.appendChild(el("div", "fd-leer", "Nichts gefunden für „" + q.trim() + "“. Ein kürzeres Wort oder eine andere Schreibweise versuchen."));
+      const leer=el("div","fd-leer","Нет результатов для «" + q.trim() + "». Попробуй другое название или открой список тем.");
+      const b=el("button","btn","Открыть темы");
+      b.type="button"; b.onclick=()=>{schliessen(); if(G()) G().wechsel("themen",true);};
+      leer.append(" ",b); box.appendChild(leer);
       return;
     }
 
@@ -419,14 +435,14 @@ window.GENFINDER = (function () {
       kopf.appendChild(el("span", "fd-gzahl", String(g.alle.length)));
       sek.appendChild(kopf);
       const liste = el("div", "fd-liste");
-      g.alle.slice(0, g.max).forEach(x => liste.appendChild(zeile(x.e, q, g.name.indexOf("&") >= 0)));
+      g.alle.slice(0, g.max).forEach(x => liste.appendChild(zeile(x.e, q, true)));
       sek.appendChild(liste);
       if (g.alle.length > g.max) {
         const mehr = el("button", "fd-mehr", "alle " + g.alle.length + " zeigen");
         mehr.type = "button";
         mehr.onclick = () => {
           liste.innerHTML = "";
-          g.alle.forEach(x => liste.appendChild(zeile(x.e, q, g.name.indexOf("&") >= 0)));
+          g.alle.forEach(x => liste.appendChild(zeile(x.e, q, true)));
           mehr.remove();
         };
         sek.appendChild(mehr);
@@ -495,7 +511,7 @@ window.GENFINDER = (function () {
   }
 
   /* Vorschläge unter dem leeren Feld — was man sonst nicht fände. */
-  const VORSCHLAG = ["Netzplan", "Subnetz", "Skonto", "DSGVO", "Nutzwertanalyse", "ER-Modell", "Backup", "Erläutern"];
+  const VORSCHLAG = ["SQL JOIN", "UML", "Нормализация", "WiSo", "Schreibtischtest"];
   function vorschlaege(an) {
     const v = $("stSucheVorschlag");
     if (!v) return;
@@ -506,16 +522,16 @@ window.GENFINDER = (function () {
     const s = $("scStart");
     if (!s || $("stSuche")) return;
     const w = el("div", "st-suche"); w.id = "stSuche";
-    w.setAttribute("role", "search");
+    w.setAttribute("role", "search"); w.lang = "ru";
 
     const f = el("div", "st-sfeld");
     const lupe = el("span", "st-slupe"); lupe.innerHTML = ik("suche", 18);
     f.appendChild(lupe);
-    const lab = el("label", "sr-only", "Alles durchsuchen: Bereiche, Werkzeuge, Prüfungen, Kompendium, Spickzettel, Aufgaben");
+    const lab = el("label", "sr-only", "Поиск тем, тренажёров, бланков и справки");
     lab.setAttribute("for", "stSucheFeld");
     f.appendChild(lab);
     feld = el("input"); feld.type = "search"; feld.id = "stSucheFeld";
-    feld.placeholder = "Suchen: Thema, Prüfung, Werkzeug …";
+    feld.placeholder = "Найти тему, задачу, тренажёр…";
     feld.autocomplete = "off"; feld.spellcheck = false;
     feld.setAttribute("enterkeyhint", "search");
     feld.setAttribute("aria-controls", "stSucheTreffer");
@@ -572,11 +588,24 @@ window.GENFINDER = (function () {
     x.onclick = () => { feld.value = ""; x.hidden = true; zeigen(""); feld.focus(); };
 
     /* Tipp außerhalb schließt die Liste (Begriff bleibt stehen) */
-    document.addEventListener("pointerdown", ev => {
+    document.addEventListener("click", ev => {
       if (!w.contains(ev.target)) { box.hidden = true; vorschlaege(false); }
     });
 
     s.insertBefore(w, s.firstChild);
+    if (window.MutationObserver) new MutationObserver(() => {
+      if (!zurueck) return;
+      if (s.hidden) { zurueck.weg = true; return; }
+      if (!zurueck.weg) return;
+      const z=zurueck; zurueck=null;
+      requestAnimationFrame(()=>{
+        if(s.hidden) return;
+        feld.value=z.q; x.hidden=false; zeigen(z.q);
+        const b=[...box.querySelectorAll("[data-result]")].find(e=>e.dataset.result===z.id);
+        if(b) b.focus({preventScroll:true});
+        window.scrollTo(0,z.pos);
+      });
+    }).observe(s,{attributes:true,attributeFilter:["hidden"]});
   }
 
   /* „/“ springt ins Suchfeld — am Schreibtisch der schnellste Weg */

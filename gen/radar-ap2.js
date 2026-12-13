@@ -140,7 +140,7 @@
       kopf.appendChild(el("h2", null, "Как часто тема встречается в AP2"));
       const tj = termineJeTeil(training);
       kopf.appendChild(el("p", null, "Основа — оригинальные экзамены " + TEILE.map(t => t.name + ": " + tj[t.id].length).join(" · ") + " (" + (tj.GA1[0] ? terminName(tj.GA1[0]) : "") + " – " + (tj.GA1.length ? terminName(tj.GA1[tj.GA1.length - 1]) : "") + "). Клетка = срок; цвет — сколько баллов было по теме."));
-      kopf.appendChild(el("p", "ra-muted", "Порядок — по среднему числу баллов за экзамен (из 100 баллов части). Приоритет — тема в каждом экзамене или ≥ " + GEWICHT + " баллов в среднем, а твой результат ниже 50 % или неизвестен. Это статистика прошлых экзаменов, не обещание."));
+      kopf.appendChild(el("p", "ra-muted", "Порядок — по среднему числу баллов за экзамен (из 100 баллов части). Приоритет — тема в каждом экзамене или ≥ " + GEWICHT + " баллов в среднем, а твой результат ниже 50 % или неизвестен. Это статистика размеченных прошлых экзаменов, не прогноз. Старые варианты включены для тренировки; частоты не заменяют актуальный каталог, а Winter 2026/27 пока не входит в эту выборку."));
       const fl = el("div", "ra-filter"); fl.setAttribute("role", "group");
       [["alle", "Все"]].concat(TEILE.map(t => [t.id, t.name])).forEach(([id, txt]) => {
         const b = el("button", "ra-chip" + (FILTER === id ? " an" : ""), txt); b.type = "button"; b.setAttribute("aria-pressed", FILTER === id ? "true" : "false");

@@ -180,8 +180,8 @@
     const intro = card(w, "Начни с одной задачи на 8–15 минут");
     paragraph(intro, "Сначала разберись в примере, затем запиши своё решение. Позже открой другой вариант без помощи. Это авторские упражнения, не оригиналы IHK и не прогноз экзаменационной оценки.");
     paragraph(intro, "Числа и последовательности проверяются точно. Псевдокод, модели и обоснования — по рубрике самопроверки; введённый код не исполняется.", "px-muted");
-    const last = Object.entries(ST.tasks).filter(([id, s]) => daten().some(t => t.id === id) && s.draft && !s.attempts.some(a => a.id === s.draft.id)).sort((a, b) => b[1].draft.createdAt - a[1].draft.createdAt)[0];
-    if (last) intro.appendChild(button("Продолжить черновик: " + task(last[0]).titel, () => oeffnen(last[0]), "primary"));
+    const last = letzterEntwurf();
+    if (last) intro.appendChild(button("Продолжить черновик: " + last.titel, last.tun, "primary"));
     for (const group of [...new Set(daten().map(t => t.bereich))]) {
       const c = card(w, group), grid = el("div", "px-grid"); c.appendChild(grid);
       daten().filter(t => t.bereich === group).forEach(t => {
@@ -311,8 +311,18 @@
       if (viewId) start(viewId); sichtbar(); render();
     });
   }
+  function letzterEntwurf() {
+    const ids = new Set(daten().map(t => t.id));
+    const offen = Object.entries(ST.tasks).filter(([id,s]) => ids.has(id) && s.draft &&
+      !s.attempts.some(a => a.id === s.draft.id) &&
+      Object.values(s.draft.answers || {}).some(v => String(v).trim()))
+      .sort((a,b) => (b[1].draft.updatedAt || b[1].draft.createdAt) - (a[1].draft.updatedAt || a[1].draft.createdAt))[0];
+    if (!offen) return null;
+    const [id, st] = offen;
+    return { titel: task(id).titel, zeit: st.draft.updatedAt || st.draft.createdAt || 0, tun: () => oeffnen(id) };
+  }
   function liste() { return daten().map(({ id, thema, bereich, titel }) => ({ id, thema, bereich, titel })); }
-  const api = { oeffnen, liste, aufgabe: id => clone(task(id)), start, stand, entwurf, modus, hilfe, abgeben, rubrik, speichern, pruefeFeld };
+  const api = { oeffnen, liste, letzterEntwurf, aufgabe: id => clone(task(id)), start, stand, entwurf, modus, hilfe, abgeben, rubrik, speichern, pruefeFeld };
   root.GENPRAXIS = api;
   if (typeof module === "object" && module.exports) module.exports = api;
   if (hatDom) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", einhaengen); else einhaengen(); }

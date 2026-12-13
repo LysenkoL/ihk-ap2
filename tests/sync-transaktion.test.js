@@ -1,0 +1,13 @@
+"use strict";
+const assert = require("node:assert/strict");
+const {anwenden} = require("../gen/sync.js");
+const start = new Map([["a","old"],["b","old-b"]]);
+let write = (k,v) => { if (k==="b") throw Error("QuotaExceeded"); start.set(k,v); };
+const del = k => start.delete(k), read = k => start.has(k) ? start.get(k) : null;
+assert.deepEqual(anwenden([["a","new"],["c","new"],["b","new"]],read,write,del),{ok:false,wiederhergestellt:true});
+assert.deepEqual(Array.from(start),[["a","old"],["b","old-b"]]);
+write=(k,v)=>{ if(k==="b" || v==="old") throw Error("QuotaExceeded"); start.set(k,v); };
+assert.deepEqual(anwenden([["a","new"],["b","new"]],read,write,del),{ok:false,wiederhergestellt:false});
+assert.equal(start.get("a"),"new");
+assert.deepEqual(anwenden([["b",null],["a","ok"]],read,(k,v)=>start.set(k,v),del),{ok:true,wiederhergestellt:false});
+assert.deepEqual(Array.from(start),[["a","ok"]]);

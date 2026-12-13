@@ -462,7 +462,15 @@
     root.addEventListener("popstate",e=>{if(e.state&&e.state.seite==="scLernweg")oeffnen(e.state.lw,true);});
     if(root.GENSTART)root.GENSTART.kopfAktualisieren();
   }
-  const api={next,sessionMinutes,oeffnen,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
+  function letzterEntwurf() {
+    const offene = units().map(u => ({u,s:state.sessions[u.id]})).filter(({s}) => s &&
+      !s.submission && String(s.answer || "").trim());
+    if (!offene.length) return null;
+    offene.sort((a,b) => (b.s.updatedAt || b.s.createdAt || 0) - (a.s.updatedAt || a.s.createdAt || 0));
+    const {u,s} = offene[0];
+    return { titel:u.title, zeit:s.updatedAt || s.createdAt || 0, tun:() => oeffnen(u.id) };
+  }
+  const api={next,sessionMinutes,oeffnen,letzterEntwurf,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
     beginnen,entwurf,hilfe,abgeben,rubrik,abschliessen,erneut,markieren,statusText,pruefungsPlan,quelle,startThema,themaInfo,aufgabeStand,aufgabenZeigen,
     fehler:()=>readError||saveError};
   root.GENLERNWEG=api;

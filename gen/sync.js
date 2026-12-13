@@ -640,6 +640,35 @@
     if (knopf) { knopf.textContent = "Stand senden ✓"; setTimeout(() => { knopf.textContent = "Stand senden"; }, 2500); }
   }
 
+  /* A failed individual write must not leave the preceding changes applied. */
+  function anwenden(aenderungen, lesen, schreiben, loeschen) {
+    const erledigt = [];
+    try {
+      for (const [k,v] of aenderungen) {
+        const alt = lesen(k);
+        if (alt === v) continue;
+        if (v == null) loeschen(k); else schreiben(k,v);
+        erledigt.push([k,alt]);
+      }
+      return {ok:true, wiederhergestellt:false};
+    } catch (e) {
+      let wiederhergestellt = true;
+      for (const [k,alt] of erledigt.reverse()) {
+        try { if (alt == null) loeschen(k); else schreiben(k,alt); }
+        catch (_) { wiederhergestellt = false; }
+      }
+      return {ok:false, wiederhergestellt};
+    }
+  }
+
+  const loescheEcht = k => (echt ? echt.del : Storage.prototype.removeItem).call(localStorage,k);
+  const anSpeicher = a => anwenden(a,k=>localStorage.getItem(k),setzeEcht,loescheEcht);
+  const offen = (b,l) => !!(b && b.transaktion && (!l || l.transaktion !== b.transaktion));
+  function neuLaden() {
+    /* Running modules must not overwrite newly synced data before reload. */
+    try { Storage.prototype.setItem = function () { }; } catch (e) { }
+    location.reload();
+  }
   /* ----------------------------------------------------------- holen --- */
   function holen(datei) {
     const r = new FileReader();
@@ -654,38 +683,42 @@
         if (!root.confirm || !root.confirm("Восстановить данные из резервной копии этого устройства? Недостающие записи будут добавлены, новые ответы останутся активными, а разные версии черновиков тренажёров сохранятся. Текущий прогресс будет сохранён для отмены.")) return;
         von = "резервная копия этого устройства";
       }
-      const lokal = alleWerte();
-      const { schreiben, bericht } = mische(lokal, META, speicher, meta);
+      const letzte = lies(K_LETZTE,null), davor = lies(K_BACKUP,null);
+      if (offen(davor,letzte)) {
+        meldung("Ein früherer Import ist noch nicht abgeschlossen. Bitte zuerst „Rückgängig“ ausführen.",true);
+        zeichnen(); return;
+      }
+      const lokal = alleWerte(), { schreiben, bericht } = mische(lokal, META, speicher, meta);
       const keys = Object.keys(schreiben);
-      if (!keys.length) {
-        setzeEcht(K_LETZTE, JSON.stringify({ zeit: Date.now(), von, bereiche: {} }));
-        meldung("Schon auf dem gleichen Stand — nichts zu übernehmen.");
-        zeichnen();
+      if (!keys.length) { meldung("Schon auf dem gleichen Stand — nichts zu übernehmen."); zeichnen(); return; }
+      const transaktion = Date.now() + ":" + Math.random().toString(36).slice(2);
+      try {
+        setzeEcht(K_BACKUP,JSON.stringify({zeit:Date.now(), transaktion, speicher:lokal, meta:META}));
+      } catch (e) {
+        meldung("Keine Sicherung möglich. Der Import wurde nicht gestartet; dein Stand ist unverändert.",true);
         return;
       }
-      /* eigenen Stand vorher sichern — für „Rückgängig“ */
-      let gesichert = true;
-      try { setzeEcht(K_BACKUP, JSON.stringify({ zeit: Date.now(), speicher: lokal, meta: META })); } catch (e) { gesichert = false; }
-      const bereiche = {};
+      const bereiche = {}, neueMeta = Object.assign({},META);
       keys.forEach(k => {
         const b = bericht[k], name = bereichVon(k);
-        const z = bereiche[name] || (bereiche[name] = { neu: 0, geaendert: 0 });
+        const z = bereiche[name] || (bereiche[name] = { neu:0, geaendert:0 });
         z.neu += b.neu; z.geaendert += b.geaendert;
+        neueMeta[k] = Math.max(neueMeta[k] || 0,meta[k] || 0,1);
       });
-      try {
-        keys.forEach(k => {
-          setzeEcht(k, schreiben[k]);
-          META[k] = Math.max(META[k] || 0, meta[k] || 0, 1);
-        });
-        setzeEcht(K_META, JSON.stringify(META));
-        setzeEcht(K_LETZTE, JSON.stringify({ zeit: Date.now(), von, bereiche, gesichert }));
-      } catch (e) {
-        meldung("Speicher voll — der Abgleich wurde nicht abgeschlossen." + (gesichert ? " „Rückgängig“ stellt den alten Stand her." : ""), true);
-        return;
+      const stand = anSpeicher([
+        ...keys.map(k=>[k,schreiben[k]]),
+        [K_META,JSON.stringify(neueMeta)],
+        [K_LETZTE,JSON.stringify({zeit:Date.now(),von,bereiche,gesichert:true,transaktion})]
+      ]);
+      if (!stand.ok) {
+        if (stand.wiederhergestellt) { try { loescheEcht(K_BACKUP); } catch (_) {} }
+        meldung(stand.wiederhergestellt
+          ? "Abgleich fehlgeschlagen. Dein bisheriger Stand wurde wiederhergestellt."
+          : "Abgleich unterbrochen. Die Sicherung ist noch vorhanden. Bitte nichts neu importieren und „Rückgängig“ nutzen.",true);
+        zeichnen(); return;
       }
-      /* Die laufende Seite hält alte Werte im Kopf und würde sie zurückschreiben */
-      try { Storage.prototype.setItem = function () { }; } catch (e) { }
-      location.reload();
+      META = neueMeta;
+      neuLaden();
     };
     r.readAsText(datei, "utf-8");
   }
@@ -693,13 +726,20 @@
   function rueckgaengig() {
     const b = lies(K_BACKUP, null);
     if (!b || !b.speicher) { meldung("Keine Sicherung vorhanden.", true); return; }
-    const jetzt = alleWerte();
-    Object.keys(jetzt).forEach(k => { if (!(k in b.speicher)) { try { echt ? echt.del.call(localStorage, k) : localStorage.removeItem(k); } catch (e) { } } });
-    Object.keys(b.speicher).forEach(k => { try { setzeEcht(k, b.speicher[k]); } catch (e) { } });
-    META = b.meta || {};
-    try { setzeEcht(K_META, JSON.stringify(META)); localStorage.removeItem(K_BACKUP); localStorage.removeItem(K_LETZTE); } catch (e) { }
-    try { Storage.prototype.setItem = function () { }; } catch (e) { }
-    location.reload();
+    const jetzt = alleWerte(), meta = b.meta || {};
+    const stand = anSpeicher([
+      ...Object.keys(jetzt).filter(k=>!(k in b.speicher)).map(k=>[k,null]),
+      ...Object.entries(b.speicher),
+      [K_META,JSON.stringify(meta)],
+      [K_LETZTE,null],
+      [K_BACKUP,null]
+    ]);
+    if (!stand.ok) {
+      meldung("Wiederherstellung fehlgeschlagen. Die Sicherung bleibt erhalten; bitte Speicher freigeben und erneut versuchen.",true);
+      return;
+    }
+    META = meta;
+    neuLaden();
   }
 
   let meldTimer = null;
@@ -744,12 +784,16 @@
         ul.appendChild(el("li", null, n + (z.neu ? " · " + z.neu + " neu" : "") + (z.geaendert ? " · " + z.geaendert + " aktualisiert" : "")));
       });
       erg.appendChild(ul);
-      if (lies(K_BACKUP, null)) {
-        const rz = el("button", "btn ghost klein", "Rückgängig");
-        rz.type = "button"; rz.onclick = () => { if (root.confirm ? root.confirm("Den Stand von vor dem Abgleich wiederherstellen?") : true) rueckgaengig(); };
-        erg.appendChild(rz);
-      }
       box.appendChild(erg);
+    }
+    const sicherung = lies(K_BACKUP,null);
+    if (sicherung && sicherung.speicher) {
+      const herstel = el("div","sy-ergebnis");
+      if (offen(sicherung,L)) herstel.appendChild(el("p",null,"Der letzte Import wurde nicht abgeschlossen. Die Sicherung kann wiederhergestellt werden."));
+      const rz = el("button","btn ghost","Rückgängig");
+      rz.type="button"; rz.onclick=()=>{ if (!root.confirm || root.confirm("Den Stand von vor dem Abgleich wiederherstellen?")) rueckgaengig(); };
+      herstel.appendChild(rz);
+      box.appendChild(herstel);
     }
     const ol = el("ol", "sy-schritte");
     const li1 = el("li"); li1.appendChild(el("b", null, "Wo du zuletzt gelernt hast: ")); li1.appendChild(document.createTextNode("„Stand senden“ und an dich selbst schicken (Telegram, Mail, Drive)."));
@@ -766,7 +810,7 @@
     st.append(s, h);
     box.appendChild(st);
     box.appendChild(el("p", "sy-klein", "Enthalten: alle Antworten, Punkte, Azubi-Navigator-Fortschritt, Fehler, Fachbegriffe, Katalog-Stand, Plan, SQL-Trainer und Statistik. " +
-      "Nicht enthalten: das Azubi-Paket selbst (das lädst du einmal pro Gerät)."));
+      "Nicht enthalten: das Prüfungspaket und Fotos deiner Antworten. Bewahre beides separat auf."));
   }
 
   function einhaengen() {
@@ -785,7 +829,7 @@
     }, 900);
   }
 
-  const api = { mische, mischeSchluessel, bereichVon, senden, holen, rueckgaengig, zeichnen, geraet,
+  const api = { anwenden, mische, mischeSchluessel, bereichVon, senden, holen, rueckgaengig, zeichnen, geraet,
                 get META() { return META; } };
   root.GENSYNC = api;
   if (typeof module === "object" && module.exports) module.exports = api;

@@ -191,7 +191,7 @@
       const t = o.lern.titel || "Занятие маршрута";
       /* после занятия маршрут уже предлагает следующее — не выдавать его за сделанное */
       L.push(o.lernFertig
-        ? { key: "lern", titel: "Занятие сделано", unter: "дальше: " + t, fertig: true, knopf: "Открыть" }
+        ? { key: "lern", titel: "Попытка сделана", unter: "это не оценка освоения", fertig: true, knopf: "Открыть" }
         : { key: "lern", titel: t, unter: "Занятие или практика", fertig: false, knopf: "Открыть" });
     }
     if (o.satz) {
@@ -211,6 +211,11 @@
     }
     if (min >= 40 && o.exam) L.push({ key: "exam", titel: "Задание из экзамена", unter: "бланк GA1 · GA2 · WiSo", fertig: !!o.examFertig, knopf: "Выбрать" });
     return { minuten: min, liste: L, fertig: L.filter(x => x.fertig).length, gesamt: L.length };
+  }
+  function aufgabeVersucht(ziel, events, jetzt) {
+    return !!ziel && (events || []).some(e => e && e.source === ziel.source &&
+      (ziel.task == null || e.task === ziel.task) && e.max > 0 &&
+      Number.isFinite(e.correct) && heuteDa([e.t], jetzt));
   }
   function aufgabeFertig(ziel, events, jetzt) {
     return !!ziel && (events || []).some(e => e && e.source === ziel.source && e.task === ziel.task &&
@@ -257,7 +262,7 @@
   const sicherungNoetig = o => sicherung(o).warn;
 
   const api = { tagKey, zuKey, berlinTag, restTage, plural, etappe, wochenTage, woche, aktivitaet, heuteDa, tageZwischen,
-                profil, zeitenSammeln, schritte, aufgabeFertig, tagesZiel, hatFortschritt, sicherung, sicherungNoetig,
+                profil, zeitenSammeln, schritte, aufgabeFertig, aufgabeVersucht, tagesZiel, hatFortschritt, sicherung, sicherungNoetig,
                 SK, PRUEFUNG, LERN_QUELLEN, ETAPPEN };
 
   /* ======================================================================
@@ -332,10 +337,10 @@
       const histories=(st&&st.history||[]).map(h=>({source:"lernweg",task:h.unit,t:h.time,correct:h.correct,max:h.max}));
       const plan = schritte({
         minuten: prof.minuten, wieder, lern,
-        lernFertig: aufgabeFertig(lern&&lern.ziel,events.concat(histories),jetzt),
+        lernFertig: aufgabeVersucht(lern&&lern.ziel,events.concat(histories),jetzt),
         satz: !!(R.GENSATZ && R.GENSATZ.starten), satzAnzahl:Object.values(satz||{}).filter(x=>x&&heuteDa([x.t],jetzt)).length,
         worte: R.GENWORTKARTEN && R.GENWORTKARTEN.heute ? versuch(() => { const u = R.GENWORTKARTEN.heute(); return { sek: u.heuteSek, fertig: u.fertig }; }, null) : null,
-        exam: !!(R.GENLERNWEG && R.GENLERNWEG.oeffnen), examFertig:events.some(e=>e.source==="azubi"&&e.max>0&&e.correct===e.max&&heuteDa([e.t],jetzt))
+        exam: !!(R.GENLERNWEG && R.GENLERNWEG.oeffnen), examFertig:aufgabeVersucht({source:"azubi"},events,jetzt)
       });
       /* Карточки слов пишут не в журнал, а в ap2:wortkarten.tage */
       const wk = lies("ap2:wortkarten", {}) || {}, wkTage = Object.keys((wk && wk.tage) || {}).filter(k => wk.tage[k] && wk.tage[k].n > 0);

@@ -36,3 +36,6 @@ const sandbox={console,localStorage:global.localStorage,AP2_LERNWEG:units,GENLER
 sandbox.globalThis=sandbox;vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,"../gen/lernweg.js"),"utf8"),sandbox);
 assert.strictEqual(sandbox.GENLERNWEG.empfehlung().ziel.source,"wiederholung");
 console.log("adaptive-daily: new sources, assisted follow-up, exact routes, real daily quotas and targeted completion OK");
+assert.equal(H.aufgabeVersucht({source:"praxis"},[{source:"praxis",task:"sql",t,correct:1,max:4,support:"hilfe"}],t),true);
+assert.equal(H.aufgabeVersucht({source:"praxis",task:"uml"},[{source:"praxis",task:"sql",t,correct:4,max:4}],t),false);
+assert.equal(H.aufgabeVersucht({source:"praxis"},[{source:"praxis",task:"sql",t:t-864e5,correct:4,max:4}],t),false);

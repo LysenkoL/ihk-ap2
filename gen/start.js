@@ -66,7 +66,7 @@ window.GENSTART = (function () {
 
   const BLOECKE = [
     { key: "radar", id: "radarBox", gruppe: "pruefen", ikon: "radar",
-      name: "Themen-Radar & Prognose-Prüfungen", info: "Was am 30.09. wahrscheinlich kommt — 3 Prüfungen genau dazu",
+      name: "Themen-Radar & Prognose-Prüfungen", info: "Historische Themen und zusätzliche Übungsbögen, keine Vorhersage",
       worte: "radar prognose themen wahrscheinlich häufigkeit analyse vorhersage statistik herbst 2026 prognose-prüfung xlsx top themen ap2" },
     { key: "pruefungen", titel: /^Prüfungen$/, gruppe: "pruefen", ikon: "pruefung", versteckt: true,
       /* AP2: echte Bögen laufen im Bogen-Player (Block „azubi“), dieser alte Bogen bleibt leer */
@@ -342,21 +342,140 @@ window.GENSTART = (function () {
     return document.querySelector('#scStart > details.st-block[data-key="' + key + '"]');
   }
 
-  function mobileDetails(offen) {
+  const ANSICHTEN = [
+    ["heute", "Сегодня", "plan", "Короткое занятие и повторение"],
+    ["themen", "Темы", "lernen", "Теория, практика и тренажёры"],
+    ["exam", "Экзамен", "pruefung", "Бланки, пробники и результаты"],
+    ["fehler", "Ошибки", "journal", "Разобрать, повторить и сверить"],
+    ["mehr", "Ещё", "werkzeug", "Справка, настройки и все функции"]
+  ];
+  let ansicht = "heute", wege = [], themenFilter = "basis";
+  const SPRACHE = {
+    "Код с автопроверкой": "код программирование code java methode кодинг",
+    "Нормализация 1NF → 3NF": "normalisierung нормализация базы данных 1nf 2nf 3nf",
+    "SQL-Trainer": "запросы sql левое соединение left join inner join group by having база данных",
+    "Schreibtischtest": "трассировка пошагово таблица переменных trace schreibtischtest",
+    "Английский текст GA1": "englisch english перевод английский текст lesen",
+    "WiSo-Rechner": "wiso rechnen калькулятор расчёт отпуск зарплата",
+    "UML lesen": "uml умл диаграмма читать klassendiagramm",
+    "Мои отметки": "заметки метки marken избранное закладки",
+    "Все бланки IHK": "прошлые экзамены оригинальные бланки прошлый экзамен original prüfungen wiso ga1 ga2",
+    "WiSo-Quiz": "wiso квиз вопросы sozialkunde право трудовое",
+    "Повторить ошибки": "ошибки fehler wiederholen повторить",
+    "Каталог AP2": "prüfungs katalog prüfungskatalog каталог программа zpa",
+    "Словарь DE ↔ RU": "словарь глоссарий перевод glossar fachbegriffe",
+    "Темы и квизы": "themen quiz темы теория arbeitsrecht трудовое право",
+    "Сборник задач": "сборник sammlung авторские задания",
+    "Резервная копия и перенос": "резервные копии перенос данных экспорт импорт stand senden holen backup sync"
+  };
+  function position(n) {
+    if (["Мои отметки", "Радар тем AP2", "Prüfungstag", "Mündliche Ergänzung", "Gemischte Übung", "Все бланки IHK", "Мой уровень", "План пробников"].includes(n)) return "exam";
+    if (["Fehler durchgehen", "Fehlerjournal", "Повторить ошибки", "Merkblatt"].includes(n)) return "fehler";
+    if (["Каталог AP2", "Словарь DE ↔ RU", "Резервная копия и перенос", "План занятий", "Formeln & Operatoren", "Operatoren", "Справочник", "Краткий конспект"].includes(n)) return "mehr";
+    return "themen";
+  }
+  function wechsel(neu, oben) {
     const s = $("scStart");
-    if (!s) return;
-    s.classList.toggle("st-details-open", offen);
-    const b = $("stMobileDetails");
-    if (b) {
-      b.setAttribute("aria-expanded", String(offen));
-      b.textContent = offen ? "Свернуть план и инструменты" : "План и все инструменты";
+    if (!s || !ANSICHTEN.some(a => a[0] === neu)) return;
+    ansicht = neu;
+    s.dataset.stView = neu;
+    s.querySelectorAll(".st-tab").forEach(b => {
+      if (b.dataset.view === neu) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    if (oben) window.scrollTo(0, 0);
+  }
+  const THEMEN_GRUPPEN = [
+    ["basis","Начать"],["programm","Код и SQL"],["modelle","Модели"],["wiso","WiSo"],["schnell","Быстрые"],["alle","Все"]
+  ];
+  function themenGruppe(n) {
+    if (["Мой маршрут","Самостоятельная практика","Темы и квизы","Учебные листы","Сборник задач","Arbeitsblatt"].includes(n)) return "basis";
+    if (/SQL|Код|Sortieren|Schreibtisch|Нормализация/.test(n)) return "programm";
+    if (/UML|CPS|Tickets/.test(n)) return "modelle";
+    if (/WiSo|Rechen/.test(n)) return "wiso";
+    return "schnell";
+  }
+  function themenFiltern(id) {
+    themenFilter=id;
+    const s=$("scStart");
+    s.dataset.stTopic=id;
+    s.querySelectorAll(".st-topic-filter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.topic===id)));
+  }
+  function navigation() {
+    const s = $("scStart");
+    if (!s || $("stNav")) return;
+    const nav = el("nav", "st-nav");
+    nav.id = "stNav"; nav.setAttribute("aria-label", "Разделы подготовки");
+    ANSICHTEN.forEach(([id, name, bild]) => {
+      const b = el("button", "st-tab");
+      b.type = "button"; b.dataset.view = id; b.lang = "ru";
+      b.append(ikon(bild, 18, "st-nav-ico"), el("span", null, name));
+      b.onclick = () => wechsel(id, true);
+      nav.appendChild(b);
+    });
+    s.prepend(nav);
+    const logo = $("btnHome");
+    if (logo && !$("stGlobalFind")) {
+      const b = el("button", "btn st-global-find");
+      b.id = "stGlobalFind"; b.type = "button"; b.lang = "ru";
+      b.setAttribute("aria-label", "Поиск по приложению");
+      b.title = "Поиск по приложению";
+      b.append(ikon("suche", 18, "st-nav-ico"));
+      b.onclick = () => {
+        if (s.hidden) logo.click();
+        requestAnimationFrame(() => { const f = $("stSucheFeld"); if (f) { window.scrollTo(0, 0); f.focus(); } });
+      };
+      logo.insertAdjacentElement("afterend", b);
     }
+    wechsel(ansicht, false);
+  }
+  function teilDaten() {
+    return [
+      ["ga1", "GA1", "Планирование", "Planen eines Softwareproduktes", 90],
+      ["ga2", "GA2", "Алгоритмы", "Entwicklung und Umsetzung von Algorithmen", 90],
+      ["wiso", "WiSo", "Экономика и право", "Wirtschafts- und Sozialkunde", 60]
+    ];
+  }
+  function teileKarten(kurz) {
+    const gr = el("div", "st-part-grid" + (kurz ? " st-part-short" : ""));
+    teilDaten().forEach(([id, name, ru, de, min]) => {
+      const b = el("button", "st-part-card");
+      b.type = "button"; b.dataset.teil = id;
+      b.setAttribute("aria-label", "Бланки " + name);
+      b.append(el("strong", null, name), el("span", "st-part-ru", ru));
+      if (!kurz) {
+        const d = el("span", "st-part-de", de); d.lang = "de";
+        b.append(d, el("span", "st-part-min", min + " мин · открыть бланки"));
+      }
+      b.onclick = () => window.GENAZUBI && window.GENAZUBI.oeffnen(null, { bereich: id });
+      gr.appendChild(b);
+    });
+    return gr;
+  }
+  function aktuellWeiter() {
+    const rat = [];
+    const L = window.GENLERNWEG, P = window.GENPRAXIS;
+    if (L && L.letzterEntwurf) { const x = L.letzterEntwurf(); if (x) rat.push(x); }
+    if (P && P.letzterEntwurf) { const x = P.letzterEntwurf(); if (x) rat.push(x); }
+    const A = window.GENAZUBI;
+    if (A && A.alleModule) {
+      for (const m of A.alleModule()) {
+        const z = A.zustand(m.id);
+        const vorbei = z.modus === "pruefung" && z.uhrArt === "streng" &&
+          z.start && z.start + m.minuten * 60000 < Date.now();
+        if (!vorbei && !z.abgegeben && z.zuletzt && Object.keys(z.a||{}).length &&
+            !A.auswertung(m,z).fertig) {
+          rat.push({titel:m.kurz || m.titel,zeit:z.zuletzt,tun:()=>A.oeffnen(m.id,{ziel:z.pos})});
+        }
+      }
+    }
+    return rat.sort((a,b) => b.zeit - a.zeit)[0] || null;
   }
 
   function oeffneBlock(key, zielId) {
     const d = document.querySelector('details.st-block[data-key="' + key + '"]');
     if (!d) return false;
-    mobileDetails(true);
+    wechsel("mehr", false);
     d.open = true;
     merkeOffen();
     const ziel = (zielId && $(zielId) && !$(zielId).hidden) ? $(zielId) : d;
@@ -427,6 +546,7 @@ window.GENSTART = (function () {
     });
 
     kopfBauen();
+    navigation();
     zahlenAnBloecke();
     einleitungKuerzen();
     ordnen();
@@ -491,6 +611,7 @@ window.GENSTART = (function () {
       const es = $("endspurtBox");
       if (es && es.parentNode !== s) s.appendChild(es);
 
+      nimm($("stNav"));
       nimm($("stSuche"));
       nimm($("stKopf"));
       nimm($("hgWeiter"));
@@ -599,46 +720,40 @@ window.GENSTART = (function () {
     if (!k) return;
     const z = zahlen();
     const tage = tageBis();
-    const e = empfehlung(z);
+    const plan = empfehlung(z);
+    const weiter = aktuellWeiter();
+    const e = weiter ? { titel: weiter.titel, minuten: plan.minuten, warum: "Черновик сохранён. Откроется то же задание.", knopf: "Продолжить черновик", tun: weiter.tun } : plan;
+    wege = [];
     k.innerHTML = "";
 
     /* Countdown */
-    const leiste = el("div", "st-count");
-    leiste.appendChild(el("span", "st-tage",
-      tage === 0 ? "Heute" : tage + (tage === 1 ? " Tag" : " Tage")));
-    leiste.appendChild(el("span", "st-bis", tage === 0 ? "ist Prüfung — viel Erfolg!" :
-      "bis zur AP2 · " + kurzDatum(TERMIN)));
-    if (z.prognose != null && !window.GENLERNWEG) {
-      const p = el("span", "st-prog");
-      p.appendChild(el("span", null, "Prognose "));
-      p.appendChild(el("b", null, z.prognose + " %"));
-      leiste.appendChild(p);
-    }
-    k.appendChild(leiste);
-
+    const logo = el("div","st-top-line");
+    logo.append(el("span","st-top-label","ЛИЧНАЯ ПОДГОТОВКА"),el("span","st-top-count",tage > 0 ? tage + " дн. до AP2 · " + kurzDatum(TERMIN) : "Письменная AP2 · " + kurzDatum(TERMIN)));
+    k.appendChild(logo);
     /* Empfehlung */
     const h = el("div", "st-heute" + (e.fertig ? " fertig" : ""));
+    h.lang = "ru";
     const hk = el("div", "st-hkopf");
-    hk.appendChild(el("span", "st-hlabel", "Следующий шаг" + (e.tag ? " · " + kurzDatum(new Date(e.tag.key + "T00:00:00")) : "")));
+    hk.appendChild(el("span", "st-hlabel", weiter ? "СОХРАНЁННЫЙ ОТВЕТ" : "ПЛАН НА СЕГОДНЯ"));
     if (e.minuten) hk.appendChild(el("span", "st-hmin", e.minuten + " min"));
-    hk.appendChild(el("span", "st-hlabel st-hlabel-mobile", "Сегодня"));
     h.appendChild(hk);
     const links = el("div", "st-htxt");
-    const titel = el("div", "st-htitel");
+    const titel = el("h1", "st-htitel");
     if (e.fertig) titel.appendChild(ikon("check", 18, "st-hok"));
     titel.appendChild(document.createTextNode(e.titel));
     links.appendChild(titel);
     if (e.warum) {
       const w = el("div", "st-hwarum", e.warum);
-      /* lange Begründungen: zwei Zeilen, ein Tipp klappt auf */
-      if (e.warum.length > 110) {
-        w.classList.add("kurz");
-        w.title = "antippen für den ganzen Text";
-        w.onclick = () => w.classList.toggle("kurz");
-      }
       links.appendChild(w);
     }
     h.appendChild(links);
+    if (!weiter) {
+      const liste = el("ol", "st-mini-plan");
+      const schritte = e.ziel && e.ziel.source === "wiederholung" ?
+        ["Вспомни свой ответ", "Реши ещё раз"] : ["Разбери пример", "Запиши ответ", "Сверь по критериям"];
+      schritte.forEach(t => liste.appendChild(el("li", null, t)));
+      h.appendChild(liste);
+    }
 
     const akt = el("div", "st-haktion");
     if (e.knopf) {
@@ -649,7 +764,7 @@ window.GENSTART = (function () {
       b.onclick = e.tun;
       akt.appendChild(b);
     }
-    if (e.zusatz) {
+    if (e.zusatz && !window.GENLERNWEG) {
       const b2 = el("button", "btn st-hzusatz", "→ " + e.zusatz.titel);
       b2.type = "button";
       b2.onclick = e.zusatz.tun;
@@ -670,39 +785,50 @@ window.GENSTART = (function () {
       akt.appendChild(b3);
     }
     h.appendChild(akt);
-    k.appendChild(h);
+    const desk = el("div", "st-desk");
+    desk.appendChild(h);
+    const aside = el("section", "st-desk-aside");
+    aside.setAttribute("aria-label", "После занятия");
+    const faellig = window.GENWIEDER && window.GENWIEDER.faellig ? window.GENWIEDER.faellig() : [];
+    aside.append(el("span","st-top-label","ПОВТОРЕНИЕ"), el("h2",null,faellig.length ? "Есть что повторить" : "Повторение ошибок"));
+    aside.appendChild(el("p", null, faellig.length ? (faellig[0].titel || "Первое задание из очереди") : "На сегодня нет заданий в очереди. Новые ошибки появятся здесь после занятий."));
+    const err = el("button","btn st-quiet",faellig.length ? "К повторению · " + faellig.length : "Открыть журнал ошибок");
+    err.type="button"; err.onclick=()=>wechsel("fehler", true); aside.appendChild(err);
+    desk.appendChild(aside); k.appendChild(desk);
+    const heuteTeile = el("section", "st-quick");
+    heuteTeile.appendChild(el("h2",null,"Части экзамена"));
+    heuteTeile.appendChild(teileKarten(true)); k.appendChild(heuteTeile);
 
-    /* Handy: Prüfungsbereiche sind erreichbar, ohne die Werkzeugliste zu öffnen. */
-    const mobil = el("div", "st-mobil");
-    if (window.GENAZUBI) {
-      const titel = el("h2", "st-mobil-title", "Экзаменационные бланки");
-      mobil.appendChild(titel);
-      const teile = el("div", "st-mobil-teile");
-      [["ga1", "GA1"], ["ga2", "GA2"], ["wiso", "WiSo"]].forEach(([bereich, name]) => {
-        const b = el("button", "btn st-mobil-knopf", name);
-        b.type = "button";
-        b.setAttribute("aria-label", "Бланки " + name);
-        b.onclick = () => window.GENAZUBI.oeffnen(null, { bereich });
-        teile.appendChild(b);
-      });
-      mobil.appendChild(teile);
-    }
-    const mehr = el("button", "btn st-mobil-mehr");
-    mehr.type = "button";
-    mehr.id = "stMobileDetails";
-    mehr.setAttribute("aria-controls", "htKarte nvKarte stKacheln");
-    mehr.onclick = () => mobileDetails(!$("scStart").classList.contains("st-details-open"));
-    mobil.appendChild(mehr);
-    k.appendChild(mobil);
-    const s = $("scStart");
-    mobileDetails(s.classList.contains("st-details-open"));
-    s.classList.add("st-mobile-ready");
+    const beschreibungen = {
+      themen: ["Темы и тренажёры","Двигайся по маршруту или открой упражнение по нужной теме. Поиск сверху понимает русский и немецкий."],
+      exam: ["Письменный экзамен","Оригинальные бланки и авторские пробники разделены. Результаты помогают понять, что повторить."],
+      fehler: ["Ошибки и повторение","Сначала разбери свой ответ, затем реши похожую задачу без подсказки."],
+      mehr: ["Справка и инструменты","Словарь, каталог, план, резервная копия и полный список функций."]
+    };
+    Object.entries(beschreibungen).forEach(([id,[t,d]])=>{
+      const sec = el("section","st-view-head"); sec.dataset.view=id;
+      sec.append(el("h1",null,t),el("p",null,d));
+      if(id==="exam") sec.appendChild(teileKarten(false));
+      if(id==="themen") {
+        const f=el("div","st-topic-filter"); f.setAttribute("role","group"); f.setAttribute("aria-label","Тип тренажёра");
+        THEMEN_GRUPPEN.forEach(([g,label])=>{
+          const b=el("button","btn",label); b.type="button"; b.dataset.topic=g;
+          b.onclick=()=>themenFiltern(g);f.appendChild(b);
+        });
+        sec.appendChild(f);
+      }
+      k.appendChild(sec);
+    });
 
     /* Kacheln */
     const g = el("div", "st-kacheln");
     g.id = "stKacheln";
     const kachel = (name, unten, ziel, ik, warn) => {
       const t = el("button", "st-kachel" + (warn ? " warn" : ""));
+      const bereich = position(name);
+      t.dataset.area = bereich;
+      t.dataset.topic = themenGruppe(name);
+      wege.push({ name, info: unten, tun: ziel, ik: ik, bereich, worte: SPRACHE[name] || "" });
       t.type = "button";
       t.appendChild(ikon(ik, 18, "st-kico"));
       const tx = el("span", "st-ktxt");
@@ -714,8 +840,8 @@ window.GENSTART = (function () {
     };
     if (window.GENLERNWEG) kachel("Мой маршрут", "Основы → практика · трудные темы", () => window.GENLERNWEG.oeffnen(), "lernen");
     if (window.GENPRAXIS) kachel("Самостоятельная практика", "Код · тесты · UML · GA1", () => window.GENPRAXIS.oeffnen(), "uebung");
-    kachel("Meine Prüfungsbögen", "WiSo · GA1/GA2 при наличии материалов",
-      () => (window.GENAZUBI ? window.GENAZUBI.oeffnen(null) : oeffneBlock("azubi")), "pruefung");
+    kachel("Все бланки IHK", "GA1 · GA2 · WiSo, при наличии пакета",
+      () => (window.GENAZUBI ? window.GENAZUBI.oeffnen(null,{bereich:"alle"}) : oeffneBlock("azubi")), "pruefung");
     if (window.GENMARKEN && window.GENMARKEN.oeffnen) { const n = window.GENMARKEN.anzahl(); kachel("Мои отметки", n ? n + " заданий · ★ ⏳ ❓ ⚠ ✎" : "★ ⏳ ❓ ⚠ ✎ в бланках", () => window.GENMARKEN.oeffnen(), "check"); }
     if (window.GENRADARAP2 && window.GENRADARAP2.oeffnen) kachel("Радар тем AP2", "как часто тема в GA1 · GA2 · WiSo", () => window.GENRADARAP2.oeffnen(), "radar");
     if (window.GENPRUEFTAG && window.GENPRUEFTAG.oeffnen) kachel("Prüfungstag", "GA1 + GA2 + WiSo · 240 мин", () => window.GENPRUEFTAG.oeffnen(), "pruefung");
@@ -724,7 +850,7 @@ window.GENSTART = (function () {
     kachel("Gemischte Übung", "GA1/GA2 · 90 Min. · kein Prüfungsnachweis", simulation, "sim");
     if (window.GENKATALOG2) kachel("Каталог AP2", "что учить · где тренировать · мой статус", () => window.GENKATALOG2.oeffnen(), "katalog");
     if (window.GENLERNEN && window.GENLERNEN.teilQuiz && window.GENLERNEN.themenIm("wiso").length) kachel("WiSo-Quiz", "10 Fragen · " + window.GENLERNEN.themenIm("wiso").length + " Themen WiSo", () => window.GENLERNEN.teilQuiz("wiso", 10), "check");
-    if (window.GENLERNEN) kachel("Themen & Quiz", (window.AP2_THEMEN || []).length + " Themen · erklärt", () => window.GENLERNEN.oeffnen(), "lernen");
+    if (window.GENLERNEN) kachel("Темы и квизы", (window.AP2_THEMEN || []).length + " Themen · erklärt", () => window.GENLERNEN.oeffnen(), "lernen");
     if (window.GENALGO) kachel("Sortieren & Suchen", "Schritt für Schritt", () => window.GENALGO.oeffnen(), "sortieren");
     if (window.GENCODE) kachel("Код с автопроверкой", "Entwickeln Sie eine Methode · " + (window.AP2_CODE_AUFGABEN || []).length + " задач", () => window.GENCODE.oeffnen(), "pseudo");
     if (window.GENTRACE) kachel("Schreibtischtest", "Wertetabelle · Fehler finden · 12 задач", () => window.GENTRACE.oeffnen(), "pseudo");
@@ -741,7 +867,23 @@ window.GENSTART = (function () {
     else if (window.GENOP) kachel("Operatoren", "Nennen, Erläutern … · A4", () => window.GENOP.zeigen(), "formel");
     if (window.GENSPRINT) kachel("Rechen-Sprint", "5 Aufgaben · ≈ 30 Min.", () => window.GENSPRINT.starten(5), "rechnen");
     if (window.GENMERKBLATT) kachel("Merkblatt", "was mir gefehlt hat", () => window.GENMERKBLATT.zeigen(), "journal");
+    if (window.GENLERNWEG) kachel("План пробников", "Что тренировать и как чередовать части", () => window.GENLERNWEG.oeffnen(null,false,"lwTrain"), "plan");
+    if (window.GENSQL) kachel("SQL-Trainer", "Запросы в SQLite с проверкой результата", () => window.GENSQL.oeffnen(), "sql");
+    if (window.GENSAMMLUNG) kachel("Сборник задач", "Дополнительные задания · не оригиналы IHK", () => window.GENSAMMLUNG.oeffnen(), "themen");
+    if (window.GENNIVEAU) kachel("Мой уровень", "Результаты по трём частям", () => window.GENNIVEAU.oeffnen(), "check");
+    if (window.GENWIEDER) kachel("Повторить ошибки", "Задания, поступившие в очередь", () => window.GENWIEDER.starten(), "wieder");
+    if (window.GENKOMP) kachel("Справочник", "Подробные объяснения тем", () => window.GENKOMP.verzeichnis(), "komp");
+    if (window.GENSPICK) kachel("Краткий конспект", "Формулы и определения", () => window.GENSPICK.verzeichnis(), "spick");
+    if (window.GENGLOSSAR) kachel("Словарь DE ↔ RU", "Экзаменационные термины", () => oeffneBlock("glossar"), "glossar");
+    kachel("План занятий", "Минуты, ритм недели и задания на сегодня", () => { wechsel("mehr",false); const plan=$("htKarte"); if(plan) plan.scrollIntoView({block:"start"}); }, "plan");
+    kachel("Резервная копия и перенос", "Stand senden / Stand holen", () => oeffneBlock("daten"), "daten");
     k.appendChild(g);
+    const start = $("scStart");
+    const erstmals = !start.classList.contains("st-studio");
+    start.classList.add("st-studio");
+    themenFiltern(themenFilter);
+    wechsel(ansicht, false);
+    if (erstmals && !start.hidden) requestAnimationFrame(()=>window.scrollTo(0,0));
   }
 
   /* „05.09.2026, 14:32“ -> „05.09.“ */
@@ -765,5 +907,5 @@ window.GENSTART = (function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", einhaengen);
   else einhaengen();
 
-  return { aufraeumen, kopfAktualisieren, oeffneBlock, ordnen, zahlen, tageBis, TERMIN, BLOECKE, GRUPPEN };
+  return { aufraeumen, kopfAktualisieren, oeffneBlock, ordnen, zahlen, tageBis, TERMIN, BLOECKE, GRUPPEN, wechsel, suchWege: () => wege.slice() };
 })();

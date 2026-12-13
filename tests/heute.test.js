@@ -107,7 +107,7 @@ assert.deepStrictEqual(H.wochenTage(new Date(2026, 9, 25, 23)), ["2026-10-19", "
   assert.strictEqual(w3.titel, "Ошибки повторены"); assert.strictEqual(w3.fertig, true);
 
   const lf = H.schritte({ minuten: 20, lern: { titel: "Читать код" }, lernFertig: true }).liste[0];
-  assert.strictEqual(lf.titel, "Занятие сделано"); assert.strictEqual(lf.unter, "дальше: Читать код"); assert.strictEqual(lf.fertig, true);
+  assert.strictEqual(lf.titel, "Попытка сделана"); assert.strictEqual(lf.unter, "это не оценка освоения"); assert.strictEqual(lf.fertig, true);
 
   const alle = H.schritte({ minuten: 40, wieder: { faellig: 0, geschafft: 3 }, lern: { titel: "x" }, lernFertig: true, satz: true, satzFertig: true, exam: true, examFertig: false });
   assert.strictEqual(alle.fertig, 3); assert.strictEqual(alle.gesamt, 4);

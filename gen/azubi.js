@@ -266,18 +266,23 @@
   function laden() {
     if (paket()) { QUELLE = QUELLE || "ordner"; return Promise.resolve(PAKET); }
     if (ladeVersprechen) return ladeVersprechen;
-    ladeVersprechen = new Promise(fertig => {
-      const ausGeraet = () => idbTu("readonly", st => st.get("aktuell"))
-        .then(p => { if (gueltig(p)) { root.IHK_AZUBI = p; QUELLE = "geraet"; } fertig(paket()); })
-        .catch(() => fertig(paket()));
-      if (!hatDom) { ausGeraet(); return; }
-      const s = document.createElement("script");
-      s.src = "privat/ap2-paket.js";
-      s.async = true;
-      s.onload = () => { if (paket()) { QUELLE = "ordner"; fertig(PAKET); } else ausGeraet(); };
-      s.onerror = () => { s.remove(); ausGeraet(); };
-      document.head.appendChild(s);
-    });
+    ladeVersprechen = Promise.resolve().then(() => idbTu("readonly", st => st.get("aktuell")))
+      .catch(() => null).then(p => {
+        if (gueltig(p)) {
+          root.IHK_AZUBI = p;
+          QUELLE = "geraet";
+          return paket();
+        }
+        if (!hatDom) return paket();
+        return new Promise(fertig => {
+          const s = document.createElement("script");
+          s.src = "privat/ap2-paket.js";
+          s.async = true;
+          s.onload = () => { if (paket()) QUELLE = "ordner"; fertig(paket()); };
+          s.onerror = () => { s.remove(); fertig(paket()); };
+          document.head.appendChild(s);
+        });
+      });
     return ladeVersprechen;
   }
 
@@ -642,7 +647,7 @@
     const k = el("div", "az-karte az-leer");
     k.appendChild(el("h2", null, "Echte AP2-Prüfungen"));
     k.appendChild(el("p", null, "Auf diesem Gerät ist noch kein Prüfungspaket. " +
-      "Die Aufgaben der IHK (ZPA) sind urheberrechtlich geschützt und liegen deshalb nicht im Netz, sondern nur bei dir."));
+      "Du kannst dein Paket importieren. Die eigenen Übungsaufgaben funktionieren auch ohne Paket."));
     const ol = el("ol", "az-schritte");
     ol.appendChild(el("li", null, "Auf dem Computer liegt das Paket im Ordner ap2-sim unter privat/ap2-paket.js."));
     ol.appendChild(el("li", null, "Schick dir die Datei aufs Handy (z. B. Telegram „Gespeicherte Nachrichten“, Google Drive oder Mail an dich)."));
@@ -726,7 +731,8 @@
     const t = el("div", "az-kopf-titel");
     t.appendChild(el("h2", null, "Echte AP2-Prüfungen"));
     t.appendChild(el("p", "az-quelle", "Original-Bögen der IHK, abgeschrieben · Stand " +
-      (P.stand ? P.stand.split("-").reverse().join(".") : "–")));
+      (P.stand ? P.stand.split("-").reverse().join(".") : "–") +
+      (QUELLE === "geraet" ? " · импортированный пакет" : " · пакет приложения")));
     kopf.appendChild(t);
     const filter = el("div", "steuer");
     [["alle", "Все бланки"], ["ga1", "GA1"], ["ga2", "GA2"], ["wiso", "WiSo"]].forEach(([id, label]) => {

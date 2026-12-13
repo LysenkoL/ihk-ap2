@@ -38,10 +38,21 @@ assert.strictEqual(N.teilWert([]), null);
 assert.strictEqual(N.teilWert(null), null);
 
 const st = N.stand({ module: mods, zustandVon, auswertung, bereichVon });
-assert.deepStrictEqual(st.werte, { ga1: 70, ga2: 45, wiso: null });
-assert.strictEqual(st.zuerst, "wiso", "часть без данных — первой");
-assert.strictEqual(st.regel.status, "offen");
-assert.ok(/WiSo/.test(st.regel.text));
+assert.deepStrictEqual(st.werte, {ga1:null,ga2:null,wiso:null}, "mode and help unknown: not a benchmark");
+assert.strictEqual(st.regel.status,"offen");
+const strict = {modus:"pruefung",uhrArt:"streng",abgegeben:true,hilfe:{}};
+const A = {
+  "ga1-2026-s": {...strict, aktuell:50,zuletzt:7},
+  "ga1-2026-w": {...strict, aktuell:90,versuche:[{...v(1,63),zustand:{...strict,modus:"uebung"}}]},
+  "ga2-2026-s": {...strict, aktuell:83,hilfe:{a:{vorAntwort:true}}},
+  "ga2-2026-w": {...strict, aktuell:99,versuche:[{...v(1,61),zustand:strict},{...v(5,88),zustand:strict}]},
+  "wiso-2026-s": {...strict, aktuell:0},
+  "wiso-2026-w": {...strict, aktuell:90,abgegeben:false}
+};
+const K = N.stand({module:Object.keys(A).map(modul),zustandVon:id=>A[id],
+  auswertung:(_m,z)=>({fertig:true,prozent:z.aktuell}),bereichVon});
+assert.deepEqual(K.werte,{ga1:50,ga2:61,wiso:0},"first strict only, exclude after practice/help, distinguish zero");
+assert.equal(K.teile[1].wert.anzahl,1,"multiple attempts on one sheet are not multiple measurements");
 
 /* ---------------------------------------------------------- Пороги --- */
 const s = p => N.stufe(p);

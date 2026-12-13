@@ -465,7 +465,7 @@
     stichworte: ["kB, MB, GB (Basis 10)", "KiB, MiB, GiB (Basis 2)", "Datenmengen nur mit Binärpräfixen"],
     pruefung: "GA1",
     hinweis: "Правило каталога: объёмы данных — только двоичными приставками (1 KiB = 1024 байта), физические величины (ток, мощность, скорость) — десятичными.",
-    luecke: "Нет материала: упражнений на перевод KiB/MiB/GiB нет." });
+    trainieren: [{typ:"rechnen",id:"einheiten"}] });
   punkt("A.08", 44, { titel: "Belegsatz: Beispielrechnung", ru: "Пример документа: счёт",
     stichworte: ["Rechnung: Rabatt, Nettopreis, MwSt.", "Skonto"],
     pruefung: "GA1", trainieren: [L("wirtschaft"), S("Wirtschaftlichkeit")],

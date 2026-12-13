@@ -24,6 +24,7 @@ lade("lernen-wiso-daten.js");
 lade("lernweg-daten.js");
 lade("praxis-daten.js");
 lade("code-daten.js");
+lade("rechnen-ap2-daten.js");
 lade("katalog-ap2-daten.js");
 const K = lade("katalog-ap2.js");
 const D = global.AP2_KATALOG2, P = D.punkte;

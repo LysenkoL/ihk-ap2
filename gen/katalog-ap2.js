@@ -52,7 +52,7 @@
     er: ["btnErGen", "ER-Modell zeichnen"]
   };
   const OEFFNER = { quiz: "GENLERNEN", lernweg: "GENLERNWEG", praxis: "GENPRAXIS", pruefung: "GENLERNWEG", satz: "GENSATZ",
-    code: "GENCODE", sql: "GENSQL", algo: "GENALGO", normal: "GENNORMAL", operatoren: "GENOPUEB", bogen: "GENAZUBI" };
+    rechnen: "GENUEBGEN", code: "GENCODE", sql: "GENSQL", algo: "GENALGO", normal: "GENNORMAL", operatoren: "GENOPUEB", bogen: "GENAZUBI" };
   /* Themen im Lernjournal für Trainer-Ziele (gen/lernstand.js, Feld topic) */
   const JOURNAL = { sql: "sql", code: "algo", algo: "algo", normal: "normalisierung", operatoren: "taktik" };
   const JOURNAL_NAME = { sql: "SQL", algo: "алгоритмы и код", normalisierung: "нормализация", taktik: "операторы и тактика" };
@@ -118,6 +118,7 @@
       case "pruefung": return TRAINING().find(t => t.id === l.id) || null;
       case "satz": return (root.SATZ_POOL || []).some(c => c.thema === l.id) ? { thema: l.id } : null;
       case "code": return l.id ? (CODE().find(a => a.id === l.id) || null) : {};
+      case "rechnen": return (root.AP2_RECHNEN?.aufgaben || []).find(a=>a.id===l.id) || null;
       case "diagramm": return hat(DIAGRAMM, l.id) ? { knopf: DIAGRAMM[l.id][0] } : null;
       case "sql": case "algo": case "normal": case "operatoren": case "bogen": return l.id ? null : {};
       default: return null;
@@ -139,6 +140,7 @@
       case "satz": return "Kurzfragen: " + l.id;
       case "code": return l.id ? "Код с проверкой: " + (z.titel || l.id) : "Код с автопроверкой";
       case "sql": return "SQL-тренажёр";
+      case "rechnen": return z.ru || z.titel || "Тренажёр расчётов";
       case "algo": return "Сортировка и поиск по шагам";
       case "normal": return "Нормализация по шагам";
       case "operatoren": return "Операторы: что от меня хотят";
@@ -605,6 +607,7 @@
       case "satz": return root.GENSATZ.starten(null, { themen: [l.id] });
       case "code": return root.GENCODE.oeffnen(l.id || undefined);
       case "sql": return root.GENSQL.oeffnen();
+      case "rechnen": return root.GENUEBGEN.oeffnen("rechnen",l.id);
       case "algo": return root.GENALGO.oeffnen();
       case "normal": return root.GENNORMAL.oeffnen();
       case "operatoren": return root.GENOPUEB.oeffnen();

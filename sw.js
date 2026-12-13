@@ -25,7 +25,7 @@
 /* Bei jeder Veröffentlichung hochzählen — dann wirft der Worker den alten
    Programm-Cache weg und holt alles frisch. Die Bilder bleiben davon
    unberührt.                                                              */
-const VERSION   = "ihk-ap2-v41";
+const VERSION   = "ihk-ap2-v42";
 const CACHE_APP = VERSION + "-app";
 const CACHE_BILD = "ihk-ap2-bilder";       /* ohne Version — bleibt bestehen */
 /* Große Bibliotheken (SQL-Datenbank, 0,7 MB) tragen die Version im Pfad
@@ -243,8 +243,11 @@ self.addEventListener("fetch", ev => {
   /* Testseiten dürfen den Offline-Einstieg der Lern-App nicht ersetzen. */
   if (/\/(tests|_tmp)\//.test(url.pathname)) return;
 
-  /* 1. Seitenaufruf: Netz zuerst */
+  /* Nur der App-Einstieg darf den Offline-Einstieg aktualisieren. */
   if (req.mode === "navigate") {
+    const basis = new URL(self.registration.scope);
+    const index = new URL("index.html", basis);
+    if (url.pathname !== basis.pathname && url.pathname !== index.pathname) return;
     ev.respondWith((async () => {
       try {
         const netz = await fetch(req);
@@ -252,7 +255,13 @@ self.addEventListener("fetch", ev => {
         /* Nur echte Seiten merken: eine Fehlerseite des Servers (404, 500 …)
            darf die gespeicherte App nicht ersetzen — dann lieber den Cache. */
         if (netz.type === "opaqueredirect") return netz;   /* Weiterleitung: Browser folgt selbst */
-        if (netz.ok) { c.put("./index.html", netz.clone()); return netz; }
+        if (netz.ok) {
+          const typ = netz.headers.get("content-type") || "";
+          const pfad = netz.url ? new URL(netz.url).pathname : url.pathname;
+          if (/^text\/html\b/i.test(typ) && (pfad === basis.pathname || pfad === index.pathname))
+            await c.put("./index.html", netz.clone()).catch(() => {});
+          return netz;
+        }
         return (await c.match("./index.html")) || (await c.match("./")) || netz;
       } catch (e) {
         const c = await caches.open(CACHE_APP);
