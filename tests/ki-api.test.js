@@ -53,7 +53,7 @@ function welt(antworten, data) {
   const anfragen = [];
   const env = { localStorage: speicher(data), document: fakeDoc(), navigator: { onLine: true }, TextDecoder, AbortController,
     fetch: async (url, init) => {
-      anfragen.push({ url, init, body: JSON.parse(init.body) });
+      anfragen.push({ url, init, body: init.body ? JSON.parse(init.body) : null });
       const a = antworten.shift();
       if (a instanceof Error) throw a;
       if (typeof a === "function") return a(init);
@@ -216,5 +216,165 @@ const PF = require("../gen/pruefen.js");
   const feld = alle(k, x => x.tagName === "TEXTAREA")[0];
   assert(feld.value.includes("MEINE ANTWORT:\nTests finden Fehler.") && feld.value.includes("AUFGABE (3 Punkte"), feld.value);
 
-  console.log("ki-api: Anfrage, Strom, Fehler, Schlüssel nur lokal, Verlauf, Oberfläche und Einbau OK");
+  /* ================================================================ Ersatz: Gemini */
+  const GKEY = "AIzaSy" + "B".repeat(33);
+  const gsse = chunks => chunks.map(c => "data: " + JSON.stringify(c) + "\r\n\r\n").join("");
+  const gStrom = (text, extra = {}) => gsse([
+    { candidates: [{ content: { role: "model", parts: [{ text: "Ich denke nach …", thought: true }] } }], modelVersion: extra.modell || "gemini-3.8-flash" },
+    ...text.match(/[\s\S]{1,9}/g).map(t => ({ candidates: [{ content: { role: "model", parts: [{ text: t }] } }], modelVersion: extra.modell || "gemini-3.8-flash" })),
+    { candidates: [{ content: { role: "model", parts: [{ text: "" }] }, finishReason: extra.stop || "STOP" }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 300, thoughtsTokenCount: 50 } }]);
+  const ggut = (text, extra) => ({ ok: true, status: 200, body: strom(gStrom(text, extra), 13) });
+  const gschlecht = (code, status, message, reason) => ({ ok: false, status: code, json: async () => ({ error: { code, message, status, details: reason ? [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason }] : [] } }) });
+  const LISTE = { models: [
+    { name: "models/gemini-2.5-flash", displayName: "Gemini 2.5 Flash", supportedGenerationMethods: ["generateContent", "countTokens"] },
+    { name: "models/gemini-3.8-flash", displayName: "Gemini 3.8 Flash", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-3.9-flash-preview", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-3.8-flash-lite", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-3.8-pro", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-3.8-flash-image", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-embedding-001", supportedGenerationMethods: ["embedContent"] },
+    { name: "models/gemini-3.8-flash-tts", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemma-4-27b-it", supportedGenerationMethods: ["generateContent"] }] };
+  const liste = (daten = LISTE) => ({ ok: true, status: 200, json: async () => daten });
+
+  /* ---- reine Funktionen */
+  assert.equal(KI.artGemini(400, { status: "INVALID_ARGUMENT", message: "API key not valid. Please pass a valid API key.", details: [{ reason: "API_KEY_INVALID" }] }), "key");
+  assert.equal(KI.artGemini(429, { status: "RESOURCE_EXHAUSTED" }), "limit");
+  assert.equal(KI.artGemini(404, { status: "NOT_FOUND" }), "modell");
+  assert.equal(KI.artGemini(403, { status: "PERMISSION_DENIED" }), "recht");
+  assert.equal(KI.artGemini(400, { status: "FAILED_PRECONDITION", message: "User location is not supported for the API use." }), "region");
+  assert.equal(KI.artGemini(503, { status: "UNAVAILABLE" }), "last");
+  assert.equal(KI.artGemini(400, { status: "INVALID_ARGUMENT", message: "Invalid JSON payload" }), "anfrage");
+  const gl = KI.geminiListe(LISTE);
+  assert.deepEqual(gl.map(m => m.id), ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-3.9-flash-preview", "gemini-3.8-flash-lite", "gemini-3.8-pro"], "nur Textmodelle für generateContent");
+  assert.equal(KI.waehleGemini(gl), "gemini-3.8-flash", "neuestes stabiles Flash, nicht Vorschau, nicht Lite, nicht Pro");
+  assert.equal(KI.waehleGemini(gl.filter(m => m.id !== "gemini-3.8-flash" && m.id !== "gemini-2.5-flash")), "gemini-3.8-pro", "ohne stabiles Flash: stabiles Pro vor Vorschau");
+  assert.equal(KI.waehleGemini([{ id: "gemini-3.8-flash-001" }, { id: "gemini-3.8-flash" }]), "gemini-3.8-flash", "Alias vor fester Fassung");
+  assert.equal(KI.waehleGemini([]), "");
+  const gs = KI.sammlerGemini(), gle = KI.sseLeser(gs.nimm), gdek = new TextDecoder(), gr = strom(gStrom("Привет — Prüfung: 3 von 5 Punkten."), 5).getReader();
+  for (;;) { const { done, value } = await gr.read(); if (done) break; gle(gdek.decode(value, { stream: true })); }
+  assert.equal(gs.text, "Привет — Prüfung: 3 von 5 Punkten.", "Denkteile gehören nicht zum Text; \\r\\n und zerschnittene Umlaute gehen");
+  assert.equal(gs.stop, "STOP"); assert.equal(gs.ein, 900); assert.equal(gs.aus, 350); assert.equal(gs.modell, "gemini-3.8-flash");
+
+  /* ---- Schlüssel: prüfen, beide speichern, einzeln löschen; nicht in ap2:-Daten */
+  const gw = welt([]);
+  assert.equal(gw.api.speichere({ gkey: "abc" }).ok, false);
+  assert(/верхнее поле/.test(gw.api.speichere({ gkey: KEY }).meldung), "Claude-Schlüssel im Gemini-Feld wird erkannt");
+  assert(gw.api.speichere({ gkey: " " + GKEY + " " }).ok, "nur ein Gemini-Schlüssel reicht");
+  assert.equal(gw.api.hatKey(), true); assert.equal(gw.api.einstellung().gkey, GKEY); assert.equal(gw.api.einstellung().key, "");
+  assert(gw.api.speichere({ key: KEY }).ok); assert.equal(gw.api.einstellung().gkey, GKEY, "Claude-Schlüssel dazu behält Gemini");
+  assert(!JSON.stringify([...gw.env.localStorage.data].filter(([k]) => k.indexOf("ap2:") === 0)).includes(GKEY));
+  gw.api.loescheKey("claude"); assert.equal(gw.api.einstellung().key, ""); assert.equal(gw.api.einstellung().gkey, GKEY);
+  gw.api.loescheKey("gemini"); assert.equal(gw.api.hatKey(), false);
+
+  /* ---- „nicht merken“: nur sessionStorage, localStorage bleibt leer; zurück auf „merken“ räumt die Sitzung */
+  const sw = welt([]); sw.env.sessionStorage = speicher();
+  assert(sw.api.speichere({ key: KEY, gkey: GKEY, merken: false }).ok);
+  assert.equal(sw.env.localStorage.getItem(KI.SK_GEHEIM), null, "nichts im dauerhaften Speicher");
+  assert(sw.env.sessionStorage.getItem(KI.SK_GEHEIM).includes(GKEY)); assert.equal(sw.api.einstellung().merken, false); assert.equal(sw.api.einstellung().key, KEY);
+  assert(sw.api.speichere({ merken: true }).ok);
+  assert.equal(sw.env.sessionStorage.getItem(KI.SK_GEHEIM), null); assert(sw.env.localStorage.getItem(KI.SK_GEHEIM).includes(KEY));
+  sw.api.loescheKey(); assert.equal(sw.env.localStorage.getItem(KI.SK_GEHEIM), null);
+  const ohneSs = welt([]); assert.equal(ohneSs.api.speichere({ key: KEY, merken: false }).ok, false, "ohne sessionStorage kein stilles Speichern");
+
+  /* ---- nur Gemini: Liste holen, bestes Modell, Anfrage richtig gebaut */
+  const go = welt([liste(), ggut("Gut gemacht.")]); go.api.speichere({ gkey: GKEY });
+  let glive = "";
+  const ro1 = await go.api.sende("AUFGABE …", { beiText: t => { glive = t; } });
+  assert(ro1.ok, JSON.stringify(ro1)); assert.equal(ro1.text, "Gut gemacht."); assert.equal(glive, "Gut gemacht."); assert.equal(ro1.quelle, "gemini");
+  assert.equal(ro1.usd, null); assert.equal(ro1.modell, "gemini:gemini-3.8-flash"); assert.equal(ro1.abgeschnitten, false);
+  const [lq, gq] = go.anfragen;
+  assert.equal(lq.url, "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"); assert.equal(lq.init.headers["x-goog-api-key"], GKEY);
+  assert.equal(gq.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse");
+  assert.equal(gq.init.headers["x-goog-api-key"], GKEY); assert(!gq.url.includes(GKEY), "der Schlüssel steht nicht in der Adresse");
+  assert.deepEqual(gq.body, { systemInstruction: { parts: [{ text: KI.SYSTEM }] }, contents: [{ role: "user", parts: [{ text: "AUFGABE …" }] }] });
+  assert.deepEqual(go.api.einstellung().gliste.map(m => m.id), gl.map(m => m.id), "Liste gemerkt"); assert.equal(go.api.einstellung().gmodell, "", "Wahl bleibt „automatisch“");
+  /* zweite Anfrage: Liste kommt aus dem Speicher */
+  go.env.fetch = async (url, init) => { go.anfragen.push({ url, init, body: JSON.parse(init.body) }); return ggut("Noch einmal."); };
+  assert((await go.api.sende("B")).ok); assert.equal(go.anfragen.length, 3);
+  /* eigenes Modell wählen */
+  go.api.speichere({ gmodell: "gemini-3.8-pro" }); await go.api.sende("C");
+  assert(go.anfragen[3].url.includes("/models/gemini-3.8-pro:streamGenerateContent"));
+
+  /* ---- Claude zuerst, Ersatz bei leerem Guthaben, Limit, Überlast, Schlüssel, Netz */
+  for (const [claude, art] of [[schlecht(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API."), "geld"],
+                               [schlecht(402, "billing_error", "billing"), "geld"], [schlecht(429, "rate_limit_error", "spend limit"), "limit"],
+                               [schlecht(529, "overloaded_error", "Overloaded"), "last"], [schlecht(401, "authentication_error", "invalid x-api-key"), "key"],
+                               [new TypeError("Failed to fetch"), "netz"]]) {
+    const x = welt([claude, liste(), ggut("Ersatz-Antwort")]); x.api.speichere({ key: KEY, gkey: GKEY });
+    let wechsel = "";
+    const rx = await x.api.sende("Text", { beiWechsel: t => { wechsel = t; } });
+    assert(rx.ok, art + ": " + JSON.stringify(rx)); assert.equal(rx.text, "Ersatz-Antwort"); assert.equal(rx.quelle, "gemini");
+    assert(rx.hinweis.includes("запасной Gemini") && rx.hinweis.includes(KI.FEHLER[art].replace(/\.$/, "")), rx.hinweis);
+    assert(wechsel.includes("Спрашиваю запасной Gemini")); assert.equal(x.anfragen[0].url, "https://api.anthropic.com/v1/messages");
+  }
+  /* kein Ersatz: Claude klappt, Abbruch, Ablehnung, kaputte Anfrage, offline, ohne Gemini-Schlüssel */
+  const ok2 = welt([gut("Claude-Antwort")]); ok2.api.speichere({ key: KEY, gkey: GKEY });
+  const rk = await ok2.api.sende("Text"); assert.equal(rk.quelle, "claude"); assert.equal(ok2.anfragen.length, 1);
+  for (const [claude, art] of [[gut("teil", { stop: "refusal" }), "abgelehnt"], [schlecht(400, "invalid_request_error", "max_tokens: too large"), "anfrage"]]) {
+    const x = welt([claude]); x.api.speichere({ key: KEY, gkey: GKEY });
+    assert.equal((await x.api.sende("Text")).art, art); assert.equal(x.anfragen.length, 1, art + ": kein Ersatz");
+  }
+  const offG = welt([new TypeError("Failed to fetch")]); offG.api.speichere({ key: KEY, gkey: GKEY }); offG.env.navigator.onLine = false;
+  assert.equal((await offG.api.sende("Text")).art, "offline"); assert.equal(offG.anfragen.length, 1, "offline hilft Gemini auch nicht");
+  const stG = welt([haengt]); stG.api.speichere({ key: KEY, gkey: GKEY });
+  let stopp2; const ps2 = stG.api.sende("Text", { stopp: f => { stopp2 = f; } }); await new Promise(r => setTimeout(r, 5)); stopp2();
+  assert.equal((await ps2).art, "stopp"); assert.equal(stG.anfragen.length, 1, "Остановить heißt: gar nicht weiter");
+  /* beide scheitern: beide Gründe in der Meldung */
+  const beide = welt([schlecht(400, "invalid_request_error", "Your credit balance is too low"), liste(), gschlecht(429, "RESOURCE_EXHAUSTED", "Quota exceeded")]);
+  beide.api.speichere({ key: KEY, gkey: GKEY });
+  const rb = await beide.api.sende("Text");
+  assert.equal(rb.ok, false); assert.equal(rb.art, "limit"); assert(rb.meldung.startsWith("Claude: На счёте API закончились деньги.") && rb.meldung.includes("Gemini: Лимит Gemini"), rb.meldung);
+
+  /* ---- Gemini-Fehler, Ablehnung, abgeschnitten, Modell weg → neue Liste */
+  const gfall = async (antworten, art) => { const x = welt([liste(), ...antworten]); x.api.speichere({ gkey: GKEY }); const e = await x.api.sende("Text"); assert.equal(e.ok, false, art); assert.equal(e.art, art); assert(e.meldung === KI.FEHLER_G[art] || e.meldung.startsWith(KI.FEHLER_G[art]), e.meldung); };
+  await gfall([gschlecht(400, "INVALID_ARGUMENT", "API key not valid. Please pass a valid API key.", "API_KEY_INVALID")], "key");
+  await gfall([gschlecht(429, "RESOURCE_EXHAUSTED", "Quota exceeded")], "limit");
+  await gfall([gschlecht(400, "FAILED_PRECONDITION", "User location is not supported for the API use.")], "region");
+  await gfall([{ ok: true, status: 200, body: strom(gsse([{ promptFeedback: { blockReason: "SAFETY" } }])) }], "abgelehnt");
+  await gfall([{ ok: true, status: 200, body: strom(gsse([{ candidates: [{ finishReason: "SAFETY" }] }])) }], "abgelehnt");
+  await gfall([{ ok: true, status: 200, body: strom(gsse([{ error: { code: 503, status: "UNAVAILABLE", message: "overloaded" } }])) }], "last");
+  const gkeyFalsch = welt([gschlecht(400, "INVALID_ARGUMENT", "API key not valid.", "API_KEY_INVALID")]); gkeyFalsch.api.speichere({ gkey: GKEY });
+  assert.equal((await gkeyFalsch.api.sende("Text")).art, "key", "schon die Liste meldet den falschen Schlüssel");
+  const gcut = welt([liste(), ggut("lang", { stop: "MAX_TOKENS" })]); gcut.api.speichere({ gkey: GKEY });
+  assert.equal((await gcut.api.sende("Text")).abgeschnitten, true);
+  const neuL = { models: [{ name: "models/gemini-4-flash", supportedGenerationMethods: ["generateContent"] }] };
+  const weg = welt([gschlecht(404, "NOT_FOUND", "models/gemini-3.8-pro is not found"), liste(neuL), ggut("Mit neuem Modell")]);
+  weg.api.speichere({ gkey: GKEY }); weg.api.speichere({ gmodell: "gemini-3.8-pro", gliste: KI.geminiListe(LISTE) });
+  const rw = await weg.api.sende("Text");
+  assert(rw.ok, JSON.stringify(rw)); assert.equal(rw.modell, "gemini:gemini-4-flash"); assert.equal(weg.api.einstellung().gmodell, "", "abgeschaltetes Modell → automatisch");
+
+  /* ---- „Проверить ключи“: kostenlos über Modelllisten */
+  const pk = welt([{ ok: true, status: 200, json: async () => ({ data: [] }) }, liste()]); pk.api.speichere({ key: KEY, gkey: GKEY });
+  const prf = await pk.api.pruefeKeys();
+  assert.deepEqual(prf.map(p => [p.wer, p.ok]), [["claude", true], ["gemini", true]]);
+  assert.equal(pk.anfragen[0].url, "https://api.anthropic.com/v1/models"); assert.equal(pk.anfragen[0].init.method, "GET");
+  assert.equal(pk.anfragen[0].init.headers["anthropic-dangerous-direct-browser-access"], "true");
+  assert(prf[1].text.includes("gemini-3.8-flash"));
+  const pk2 = welt([schlecht(401, "authentication_error", "invalid x-api-key"), gschlecht(400, "INVALID_ARGUMENT", "API key not valid.", "API_KEY_INVALID")]); pk2.api.speichere({ key: KEY, gkey: GKEY });
+  const prf2 = await pk2.api.pruefeKeys();
+  assert.deepEqual(prf2.map(p => p.ok), [false, false]); assert(prf2[0].text.includes("401") && prf2[1].text.startsWith("Gemini: Ключ Gemini не принят"));
+
+  /* ---- Oberfläche: nur Gemini-Schlüssel eingeben → Liste wird geholt, Antwort zeigt „Gemini …“ */
+  const ug = welt([liste(), ggut("Разбор от Gemini.")]);
+  const optG = { id: "az:gem|Frage", baueText: () => "AUFGABE\nMEINE ANTWORT:\nx" };
+  let boxG = ug.api.block(optG);
+  const felder = alle(boxG, x => x.tagName === "INPUT" && x.type === "password");
+  assert.equal(felder.length, 2, "zwei Schlüsselfelder");
+  felder[1].value = GKEY;
+  await knopf(boxG, "Сохранить").onclick();
+  assert.equal(ug.anfragen[0].url, "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", "beim Speichern wird der Schlüssel gleich geprüft");
+  boxG = ug.api.block(optG);
+  assert(boxG.textContent.includes("Gemini"), "Marke zeigt Gemini");
+  await knopf(boxG, "Проверить здесь").onclick();
+  assert(boxG.textContent.includes("Разбор от Gemini.")); assert(boxG.textContent.includes("Gemini gemini-3.8-flash · "), boxG.textContent);
+  assert(!boxG.textContent.includes(GKEY), "der Schlüssel wird nie angezeigt");
+  /* Ersatz in der Oberfläche: Hinweis in der Statuszeile */
+  const ue = welt([schlecht(400, "invalid_request_error", "Your credit balance is too low"), liste(), ggut("Ersatz.")]); ue.api.speichere({ key: KEY, gkey: GKEY });
+  const boxE = ue.api.block({ id: "az:e|F", baueText: () => "A" });
+  assert(boxE.textContent.includes("Claude + Gemini"));
+  await knopf(boxE, "Проверить здесь").onclick();
+  assert(boxE.textContent.includes("ответил запасной Gemini") && boxE.textContent.includes("Ersatz."), boxE.textContent);
+
+  console.log("ki-api: Anfrage, Strom, Fehler, Schlüssel nur lokal, Verlauf, Oberfläche und Einbau, Ersatz Gemini OK");
 })().catch(e => { console.error(e); process.exitCode = 1; });

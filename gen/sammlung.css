@@ -101,4 +101,22 @@ ol.fs-schritte > li{margin:4px 0}
   .fs-spalten{grid-template-columns:1fr 1fr}
   .fs-liste{grid-template-columns:1fr 1fr}
 }
+.fs-katchip{display:inline-block; font-size:11.5px; font-weight:700; line-height:1.35; border-radius:999px; padding:2px 9px; vertical-align:middle; white-space:normal}
+.fs-karte .fs-katchip{margin-top:6px}
+.fs-katchip.fs-kat-weg{background:var(--red); color:#fff}
+.fs-katchip.fs-kat-rand{background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn)}
+.fs-katchip.fs-kat-ok{background:var(--pruefer-soft); color:var(--pruefer); border:1px solid var(--pruefer)}
+.fs-thema.fs-gestrichen{opacity:.82; border-style:dashed}
+.fs-thema.fs-gestrichen .fs-karte-oben b{text-decoration:line-through; text-decoration-thickness:1px}
+.fs-kat{border-left:4px solid var(--pruefer); background:var(--pruefer-soft); border-radius:8px; padding:9px 12px; font-size:13.5px; line-height:1.5; margin:8px 0}
+.fs-kat.fs-kat-weg{border-left-color:var(--red); background:var(--red-soft)}
+.fs-kat.fs-kat-rand, .fs-kat.fs-kat-erwaehnt{border-left-color:var(--warn); background:var(--warn-soft)}
+.fs-katbox{background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:2px 13px 10px; margin:12px 0}
+.fs-katbox .fs-h{margin-top:12px}
+.fs-katkurz{margin:4px 0 8px; padding-left:18px; font-size:13.5px; line-height:1.5}
+.fs-katkurz li{margin:3px 0}
+.fs-h3{font-family:var(--display); font-size:15px; margin:14px 0 6px}
+table.fs-kattab{width:100%; border-collapse:collapse; font-size:13px; line-height:1.4}
+table.fs-kattab td{border-top:1px solid var(--rule-soft); padding:6px 4px; vertical-align:top; width:50%}
+table.fs-kattab td.fs-fehlt{color:var(--warn)}
 @media print{ .fs-warn, .az-erklaer{display:none} }

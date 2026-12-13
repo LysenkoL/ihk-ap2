@@ -1114,6 +1114,23 @@
     return d;
   }
 
+  /* Prüfungskatalog AP2, 2. Auflage 2024: gilt ab der AP2 Sommer 2025. Bögen davor
+     sind nach der 1. Auflage gestellt — dort kommen Struktogramm und PAP noch vor,
+     die seitdem gestrichen sind (AP2_KATALOG2.aenderungen.entfernt).            */
+  const KAT_WEG = /struktogramm|programmablaufplan|nassi|\bPAP\b/i;
+  function terminWert(t) {
+    const x = /(Sommer|Winter)\s+(\d{4})/.exec(String(t || ""));
+    return x ? Number(x[2]) * 2 + (x[1] === "Winter" ? 1 : 0) : null;
+  }
+  const vorKatalog2025 = t => { const w = terminWert(t); return w != null && w < 2025 * 2; };
+  /** Teilaufgabe eines alten Bogens, die Struktogramm/PAP verlangt oder anbietet? */
+  function katalogWeg(m, t) {
+    if (!m || !t || m.sammlung || m.virtuell || !vorKatalog2025(m.termin)) return false;
+    /* nur der eigene Text und angehängte Notationen — der Titel gilt für die ganze Aufgabe */
+    if (KAT_WEG.test(textAus(t.text || ""))) return true;
+    return (t.anlagen || []).some(a => a && /^Belegsatz/i.test(a.titel || "") && KAT_WEG.test(a.titel));
+  }
+
   function teilKarte(m, t, z) {
     const a = z.a[t.id];
     const auf = !!z.auf[t.id];
@@ -1143,11 +1160,15 @@
       });
       kat.nicht.forEach(e => meta.appendChild(el("span", "az-chip warn", (e.art === "ap2" ? "laut Katalog AP2: " : "gestrichen: ") + e.label)));
     }
+    const weg = katalogWeg(m, t);
+    if (weg) meta.appendChild(el("span", "az-chip warn", "Каталог 2025: Struktogramm/PAP убраны"));
     if (meta.childNodes.length) c.appendChild(meta);
 
     const tx = el("div", "az-text");
     htmlIn(tx, t.text);
     c.appendChild(tx);
+    if (weg) c.appendChild(el("p", "az-katweg", "Экзамен по старому каталогу (до лета 2025): здесь есть Struktogramm или PAP. С лета 2025 их убрали — сегодня ту же логику " +
+      "дали бы псевдокодом или диаграммой активности, и ответ пишут так же. Рисовать Struktogramm/PAP на экзамене больше не придётся; сама задача — полезная тренировка."));
     (t.anlagen || []).forEach(an => c.appendChild(anlage(an)));
     const erkl = erklaerKasten(m, t, z);
     if (erkl) c.appendChild(erkl);
@@ -2338,7 +2359,7 @@
   }
 
   const api = {
-    oeffnen, zeigen, block, neuesteModule, laden, importieren, paket, modul, alleModule, zustand, ansicht, teileVon, bereichVon, sicher, htmlIn, anlage, textAus, nameVon,
+    oeffnen, zeigen, block, neuesteModule, laden, importieren, paket, modul, alleModule, zustand, ansicht, teileVon, bereichVon, sicher, htmlIn, anlage, textAus, nameVon, katalogWeg, vorKatalog2025,
     normText, zahlen, feldRichtig, textVarianten, pruefe, markdown, punkteLesen, punkteFuer, htmlZuMd, antwortMd, stellen, hatAntwort, note, auswertung, einordnen, sortiert, paketAusText, neuerVersuch, pruefungStarten, loesungAnsehen, antwortSetzen, beobachten, zeitFortschreiben, pruefungAbgeben,
     get VIEW() { return VIEW; }
   };

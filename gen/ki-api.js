@@ -20,6 +20,14 @@
      unverändert zurückgeschickt werden.
    - Bewertungen bleiben auf dem Gerät („ap2:ki:verlauf:ui“; „:ui“ lässt der
      Abgleich aus). Punkte trägt die KI nie selbst ein.
+   - Ersatz: ein zweiter Schlüssel für Google Gemini (AI Studio). Claude zuerst;
+     ist das Guthaben leer, das Limit erreicht, der Dienst überlastet, der
+     Schlüssel abgelehnt oder api.anthropic.com nicht erreichbar, beantwortet
+     Gemini dieselbe Anfrage. Nur ein Gemini-Schlüssel: dann gleich Gemini.
+     Gemini-Modelle ändern sich oft — die Liste kommt mit dem Schlüssel von
+     Google (models.list), gewählt wird das neueste stabile Flash-Modell.
+   - „Nicht merken“: Schlüssel nur bis zum Schließen des Browsers
+     (sessionStorage) — für fremde oder Arbeitsrechner.
 
    Eingebaut in: gen/pruefen.js (Kurzcheck, eine Aufgabe) und gen/azubi.js
    (ganzer Bogen → Feld „Punkte einfügen“).
@@ -34,6 +42,10 @@
   const BETA_FALLBACK = "server-side-fallback-2026-07-01";
   const MAX_VERLAUF = 200000;          /* Zeichen im Speicher; die ältesten Bewertungen fallen zuerst heraus */
   const RUHE_MS = 150000;              /* so lange darf der Strom schweigen */
+  const URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/";
+  const URL_MODELLE = "https://api.anthropic.com/v1/models";
+  /* Bei diesen Fehlern von Claude übernimmt Gemini (wenn ein Schlüssel da ist) */
+  const WEITER = new Set(["geld", "limit", "last", "key", "recht", "modell", "netz"]);
 
   /* Preise in $ je 1 Mio. Token (Stand 11/2026) — nur für die Schätzung „≈“.
      fallback: bei Opus und Sonnet springt nach einer Ablehnung durch den Sicherheitsfilter serverseitig
@@ -85,6 +97,20 @@
     abgelehnt: "Модель отказалась отвечать на этот запрос.",
     antwort: "Пришёл пустой или непонятный ответ."
   };
+  /* Dieselben Arten, wenn Gemini antwortet */
+  const FEHLER_G = {
+    key: "Ключ Gemini не принят. Проверь его в «Настройках API».",
+    recht: "У ключа Gemini нет доступа (403). Проверь ограничения ключа в Google AI Studio.",
+    geld: "Платёжная проблема в Google AI Studio.",
+    modell: "Эта модель Gemini недоступна. Нажми «Проверить ключи» — список моделей обновится.",
+    gross: "Текст слишком большой для одного запроса к Gemini.",
+    limit: "Лимит Gemini на сейчас исчерпан (429). Бесплатный лимит считается в минуту и в день — подожди.",
+    last: "Сервис Gemini сейчас перегружен. Попробуй через пару минут.",
+    region: "Google не даёт Gemini API для этой страны или этого аккаунта (400 FAILED_PRECONDITION).",
+    anfrage: "Gemini отклонил запрос (400).",
+    abgelehnt: "Gemini отказался отвечать (фильтр безопасности Google).",
+    antwort: "Gemini прислал пустой или непонятный ответ."
+  };
 
   /* ======================================================================
      Reine Funktionen (tests/ki-api.test.js)
@@ -101,6 +127,7 @@
   }
 
   const maske = key => "sk-ant-…" + String(key || "").slice(-4);
+  const maskeG = key => String(key || "").slice(0, 4) + "…" + String(key || "").slice(-4);
 
   function usdText(x) {
     const v = Number(x) || 0;
@@ -120,17 +147,34 @@
     return "anfrage";
   }
 
-  function fehler(art, detail, teil) {
-    let meldung = FEHLER[art] || FEHLER.anfrage;
+  /** HTTP-Status und Fehlerobjekt von Gemini ({code, message, status, details:[{reason}]}) → Art */
+  function artGemini(status, f) {
+    f = istObj(f) ? f : {};
+    const st = String(f.status || ""), text = String(f.message || "");
+    const gruende = (Array.isArray(f.details) ? f.details : []).map(d => (istObj(d) && d.reason) || "").join(" ");
+    if (/API_KEY_INVALID|API_KEY_EXPIRED/.test(gruende) || /api key (not valid|expired)/i.test(text)) return "key";
+    if (status === 401 || st === "UNAUTHENTICATED") return "key";
+    if (status === 403 || st === "PERMISSION_DENIED") return "recht";
+    if (status === 404 || st === "NOT_FOUND") return "modell";
+    if (status === 429 || st === "RESOURCE_EXHAUSTED") return "limit";
+    if (st === "FAILED_PRECONDITION" || /location is not supported|not available in your country/i.test(text)) return "region";
+    if (status === 413) return "gross";
+    if (status >= 500 || st === "UNAVAILABLE" || st === "INTERNAL" || st === "DEADLINE_EXCEEDED") return "last";
+    return "anfrage";
+  }
+
+  function fehler(art, detail, teil, quelle) {
+    let meldung = (quelle === "gemini" && FEHLER_G[art]) || FEHLER[art] || FEHLER.anfrage;
     if (art === "anfrage" && detail) meldung += " " + String(detail).slice(0, 200);
-    return { ok: false, art, meldung, teil: teil || "" };
+    return { ok: false, art, meldung, teil: teil || "", quelle: quelle || "claude" };
   }
 
   /** SSE-Strom zerlegen: Stücke hineingeben, je „data:“-Block kommt ein Objekt heraus */
   function sseLeser(ereignis) {
     let rest = "";
     return stueck => {
-      rest += String(stueck || "").replace(/\r\n/g, "\n");
+      /* auf dem ganzen Puffer: ein \r\n kann zwischen zwei Stücken zerschnitten sein (Gemini schickt \r\n) */
+      rest = (rest + String(stueck || "")).replace(/\r\n/g, "\n");
       let i;
       while ((i = rest.indexOf("\n\n")) >= 0) {
         const block = rest.slice(0, i);
@@ -166,6 +210,58 @@
       else if (ev.type === "error") s.fehler = ev.error || { type: "api_error" };
     };
     return s;
+  }
+
+  /** Ereignisse von streamGenerateContent (alt=sse) einsammeln: je Stück Text, Stoppgrund, Verbrauch */
+  function sammlerGemini(beiText) {
+    const s = { text: "", stop: null, ein: 0, aus: 0, modell: "", fehler: null, block: null };
+    s.nimm = ev => {
+      if (!istObj(ev)) return;
+      if (istObj(ev.error)) { s.fehler = ev.error; return; }
+      if (typeof ev.modelVersion === "string") s.modell = ev.modelVersion;
+      if (istObj(ev.promptFeedback) && ev.promptFeedback.blockReason) s.block = ev.promptFeedback.blockReason;
+      const k = Array.isArray(ev.candidates) ? ev.candidates[0] : null;
+      if (istObj(k)) {
+        let neu = false;
+        ((istObj(k.content) && Array.isArray(k.content.parts)) ? k.content.parts : []).forEach(p => {
+          /* Denkteile (thought: true) gehören nicht in die Antwort */
+          if (istObj(p) && !p.thought && typeof p.text === "string" && p.text) { s.text += p.text; neu = true; }
+        });
+        if (neu && beiText) beiText(s.text);
+        if (k.finishReason) s.stop = k.finishReason;
+      }
+      const u = ev.usageMetadata;
+      if (istObj(u)) {
+        if (typeof u.promptTokenCount === "number") s.ein = u.promptTokenCount;
+        if (typeof u.candidatesTokenCount === "number") s.aus = u.candidatesTokenCount + (Number(u.thoughtsTokenCount) || 0);
+      }
+    };
+    return s;
+  }
+
+  /** Modellliste von Google (models.list) → nur Textmodelle für generateContent */
+  function geminiListe(antwort) {
+    const ms = istObj(antwort) && Array.isArray(antwort.models) ? antwort.models : [];
+    const weg = /image|tts|audio|live|embed|vision|robotics|computer|native|nano|veo|imagen|aqa|learnlm|gemma|banana/i;
+    return ms.filter(m => istObj(m) && typeof m.name === "string" && /^models\/gemini-/.test(m.name)
+                     && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.indexOf("generateContent") >= 0
+                     && !weg.test(m.name))
+      .map(m => ({ id: m.name.slice(7), name: String(m.displayName || m.name.slice(7)) }));
+  }
+  /** Sortierschlüssel: stabil vor Vorschau, Flash vor Pro, Flash-Lite zuletzt, höhere Version zuerst */
+  function geminiRang(id) {
+    const v = /gemini-(\d+(?:\.\d+)?)/.exec(id);
+    const vorschau = /preview|exp/i.test(id) ? 1 : 0;
+    const art = /flash/i.test(id) ? (/lite/i.test(id) ? 2 : 0) : 1;
+    return [vorschau, art, -(v ? parseFloat(v[1]) : 0), /-\d{3}$|-\d{2}-\d{4}$/.test(id) ? 1 : 0, id.length];
+  }
+  function waehleGemini(liste) {
+    const l = (liste || []).slice().sort((a, b) => {
+      const x = geminiRang(a.id), y = geminiRang(b.id);
+      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+      return 0;
+    });
+    return l.length ? l[0].id : "";
   }
 
   /** Rückfrage als EINE Nachricht: Aufgabe, frühere Bewertung, frühere Fragen, neue Frage */
@@ -259,24 +355,59 @@
     const laufend = new Set();     /* Kennungen mit offener Anfrage — kein zweiter Start derselben Prüfung */
 
     /* ------------------------------------------------ Schlüssel und Modell */
+    /* „Merken“: localStorage (bleibt). „Nicht merken“: sessionStorage (weg nach dem Schließen des Browsers). */
+    const ss = () => env.sessionStorage || null;
+    const liesAus = (sp, k) => { try { const v = sp ? JSON.parse(sp.getItem(k)) : null; return istObj(v) ? v : null; } catch (e) { return null; } };
     function einstellung() {
-      const e = lies(SK_GEHEIM, {});
-      return { key: istObj(e) && typeof e.key === "string" ? e.key : "", modell: modell(istObj(e) ? e.modell : "").id };
+      const lokal = liesAus(ls(), SK_GEHEIM), sitzung = lokal ? null : liesAus(ss(), SK_GEHEIM);
+      const e = lokal || sitzung || {};
+      const str = v => (typeof v === "string" ? v : "");
+      const gliste = Array.isArray(e.gliste) ? e.gliste.filter(m => istObj(m) && typeof m.id === "string").map(m => ({ id: m.id, name: str(m.name) || m.id })) : [];
+      return { key: str(e.key), modell: modell(e.modell).id, gkey: str(e.gkey), gmodell: str(e.gmodell), gliste, merken: !sitzung };
     }
-    function speichere(neu) {
-      const alt = einstellung();
-      const key = String((neu && neu.key) || "").trim() || alt.key;
-      if (!key) return { ok: false, meldung: "Вставь ключ Claude API." };
-      if (/^sk-ant-admin/i.test(key)) return { ok: false, meldung: "Это ключ администратора. Нужен обычный ключ API." };
-      if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) return { ok: false, meldung: "Это не похоже на ключ Claude API: он начинается с sk-ant- и не содержит пробелов." };
-      try { ls().setItem(SK_GEHEIM, JSON.stringify({ key, modell: modell(neu && neu.modell || alt.modell).id })); }
-      catch (e) { return { ok: false, meldung: "Не удалось сохранить: память браузера заполнена." }; }
+    function schreibe(e) {
+      const roh = JSON.stringify({ key: e.key, modell: e.modell, gkey: e.gkey, gmodell: e.gmodell, gliste: e.gliste });
+      const ziel = e.merken ? ls() : ss(), anders = e.merken ? ss() : ls();
+      if (!ziel) return { ok: false, meldung: "Этот браузер не умеет хранить ключ только до закрытия. Оставь галочку «Запомнить»." };
+      try { ziel.setItem(SK_GEHEIM, roh); } catch (x) { return { ok: false, meldung: "Не удалось сохранить: память браузера заполнена." }; }
+      try { if (anders) anders.removeItem(SK_GEHEIM); } catch (x) { }
       return { ok: true };
     }
-    function loescheKey() {
-      try { ls().removeItem(SK_GEHEIM); } catch (e) { }
+    function pruefeClaudeKey(key) {
+      if (/^sk-ant-admin/i.test(key)) return "Это ключ администратора. Нужен обычный ключ API.";
+      if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) return "Это не похоже на ключ Claude API: он начинается с sk-ant- и не содержит пробелов.";
+      return "";
     }
-    const hatKey = () => !!einstellung().key;
+    function pruefeGeminiKey(key) {
+      if (/^sk-ant-/i.test(key)) return "Это ключ Claude — он вставляется в верхнее поле.";
+      if (!/^[A-Za-z0-9_-]{30,}$/.test(key)) return "Это не похоже на ключ Gemini: его копируют из Google AI Studio целиком, без пробелов (обычно начинается с AIza).";
+      return "";
+    }
+    /** neu: { key, modell, gkey, gmodell, merken } — leere Felder behalten den gespeicherten Wert */
+    function speichere(neu) {
+      neu = neu || {};
+      const alt = einstellung();
+      const key = String(neu.key || "").trim() || alt.key;
+      const gkey = String(neu.gkey || "").trim() || alt.gkey;
+      if (!key && !gkey) return { ok: false, meldung: "Вставь ключ Claude API или ключ Gemini." };
+      const f = (String(neu.key || "").trim() && pruefeClaudeKey(key)) || (String(neu.gkey || "").trim() && pruefeGeminiKey(gkey)) || "";
+      if (f) return { ok: false, meldung: f };
+      const gNeu = gkey !== alt.gkey;
+      return schreibe({ key, modell: modell(neu.modell || alt.modell).id, gkey,
+                        gmodell: gNeu ? "" : String(neu.gmodell != null ? neu.gmodell : alt.gmodell),
+                        gliste: gNeu ? [] : (neu.gliste || alt.gliste),
+                        merken: neu.merken != null ? !!neu.merken : alt.merken });
+    }
+    function loescheKey(welcher) {
+      if (welcher === "claude" || welcher === "gemini") {
+        const e = einstellung();
+        if (welcher === "claude") e.key = ""; else { e.gkey = ""; e.gmodell = ""; e.gliste = []; }
+        if (e.key || e.gkey) { schreibe(e); return; }
+      }
+      try { ls().removeItem(SK_GEHEIM); } catch (e) { }
+      try { if (ss()) ss().removeItem(SK_GEHEIM); } catch (e) { }
+    }
+    const hatKey = () => { const e = einstellung(); return !!(e.key || e.gkey); };
 
     /* ------------------------------------------------ gemerkte Bewertungen */
     function verlauf() {
@@ -312,27 +443,23 @@
     /* ------------------------------------------------ Anfrage */
     const offline = () => !!(env.navigator && env.navigator.onLine === false);
 
-    async function einmal(text, e, m, mitFallback, opt) {
-      const kopf = { "content-type": "application/json", "x-api-key": e.key, "anthropic-version": API_VERSION,
-                     "anthropic-dangerous-direct-browser-access": "true" };
-      const koerper = { model: m.id, max_tokens: opt.lang ? 64000 : 16000, stream: true, system: opt.system || SYSTEM,
-                        output_config: { effort: "medium" }, messages: [{ role: "user", content: text }] };
-      if (mitFallback) { kopf["anthropic-beta"] = BETA_FALLBACK; koerper.fallbacks = "default"; }
+    /**
+     * Eine Anfrage mit Strom (SSE): Zeitlimit bei Stille, Abbruch durch „Остановить“, Fehlerantwort.
+     * Die Ereignisse gehen an s.nimm. → {} (Strom gelesen) | { status, f } (HTTP-Fehler) | { fehler }
+     */
+    async function stroemen(url, init, s, opt, quelle) {
       const AC = env.AbortController || (typeof AbortController !== "undefined" ? AbortController : null);
       const ctl = AC ? new AC() : null;
       let grund = "", uhr = null;
       const ruhe = () => { if (uhr) clearT(uhr); uhr = setT(() => { grund = "zeit"; if (ctl) ctl.abort(); }, env.ruheMs || RUHE_MS); };
       if (opt.stopp) opt.stopp(() => { grund = "stopp"; if (ctl) ctl.abort(); });
-      const s = sammler(opt.beiText);
       try {
         ruhe();
-        const antwort = await env.fetch(URL_API, { method: "POST", headers: kopf, body: JSON.stringify(koerper), signal: ctl ? ctl.signal : undefined });
+        const antwort = await env.fetch(url, Object.assign({}, init, { signal: ctl ? ctl.signal : undefined }));
         if (!antwort.ok) {
           let f = {};
           try { f = ((await antwort.json()) || {}).error || {}; } catch (x) { }
-          /* Falls die API den Fallback-Parameter nicht annimmt: dieselbe Anfrage einmal ohne ihn */
-          if (antwort.status === 400 && mitFallback && /fallback|beta/i.test(String(f.message || ""))) return { ohneFallback: true };
-          return fehler(artVon(antwort.status, f), f.message);
+          return { status: antwort.status, f: istObj(f) ? f : {} };
         }
         const leseStueck = sseLeser(s.nimm);
         const TD = env.TextDecoder || (typeof TextDecoder !== "undefined" ? TextDecoder : null);
@@ -349,30 +476,135 @@
           leseStueck((await antwort.text()) + "\n\n");
         }
       } catch (x) {
-        if (grund) return fehler(grund, null, s.text);
-        return fehler(offline() ? "offline" : "netz");
+        if (grund) return { fehler: fehler(grund, null, s.text, quelle) };
+        return { fehler: fehler(offline() ? "offline" : "netz", null, "", quelle) };
       } finally { if (uhr) clearT(uhr); }
-      if (grund) return fehler(grund, null, s.text);
+      if (grund) return { fehler: fehler(grund, null, s.text, quelle) };
+      return {};
+    }
+
+    async function einmal(text, e, m, mitFallback, opt) {
+      const kopf = { "content-type": "application/json", "x-api-key": e.key, "anthropic-version": API_VERSION,
+                     "anthropic-dangerous-direct-browser-access": "true" };
+      const koerper = { model: m.id, max_tokens: opt.lang ? 64000 : 16000, stream: true, system: opt.system || SYSTEM,
+                        output_config: { effort: "medium" }, messages: [{ role: "user", content: text }] };
+      if (mitFallback) { kopf["anthropic-beta"] = BETA_FALLBACK; koerper.fallbacks = "default"; }
+      const s = sammler(opt.beiText);
+      const r = await stroemen(URL_API, { method: "POST", headers: kopf, body: JSON.stringify(koerper) }, s, opt, "claude");
+      if (r.fehler) return r.fehler;
+      if (r.status) {
+        /* Falls die API den Fallback-Parameter nicht annimmt: dieselbe Anfrage einmal ohne ihn */
+        if (r.status === 400 && mitFallback && /fallback|beta/i.test(String(r.f.message || ""))) return { ohneFallback: true };
+        return fehler(artVon(r.status, r.f), r.f.message);
+      }
       if (s.fehler) return fehler(artVon(0, s.fehler), s.fehler.message);
       if (s.stop === "refusal") return fehler("abgelehnt");
       if (!s.text.trim()) return fehler("antwort");
       return { ok: true, text: s.text.trim(), abgeschnitten: s.stop !== "end_turn", modell: m.id, geliefert: s.modell || m.id,
-               ein: s.ein, aus: s.aus, usd: (s.ein * m.ein + s.aus * m.aus) / 1e6 };
+               ein: s.ein, aus: s.aus, usd: (s.ein * m.ein + s.aus * m.aus) / 1e6, quelle: "claude" };
+    }
+
+    /* ------------------------------------------------ Gemini (Ersatz) */
+    async function geminiModelle(gkey) {
+      try {
+        const a = await env.fetch(URL_GEMINI + "models?pageSize=1000", { method: "GET", headers: { "x-goog-api-key": gkey } });
+        let j = {};
+        try { j = (await a.json()) || {}; } catch (x) { }
+        if (!a.ok) { const f = istObj(j.error) ? j.error : {}; return fehler(artGemini(a.status, f), f.message, "", "gemini"); }
+        const liste = geminiListe(j);
+        if (!liste.length) return fehler("modell", null, "", "gemini");
+        return { ok: true, liste, best: waehleGemini(liste) };
+      } catch (x) { return fehler(offline() ? "offline" : "netz", null, "", "gemini"); }
+    }
+    /** Neue Modellliste merken; ein gewähltes Modell, das es nicht mehr gibt, wird zu „automatisch“ */
+    function merkeGeminiListe(gkey, l) {
+      const e = einstellung();
+      if (e.gkey !== gkey) return e;
+      e.gliste = l.liste;
+      if (e.gmodell && !l.liste.some(m => m.id === e.gmodell)) e.gmodell = "";
+      schreibe(e);
+      return e;
+    }
+    const geminiAktiv = e => e.gmodell || waehleGemini(e.gliste);
+
+    async function geminiEinmal(text, gkey, mid, opt) {
+      const url = URL_GEMINI + "models/" + encodeURIComponent(mid) + ":streamGenerateContent?alt=sse";
+      const koerper = { systemInstruction: { parts: [{ text: opt.system || SYSTEM }] }, contents: [{ role: "user", parts: [{ text }] }] };
+      const s = sammlerGemini(opt.beiText);
+      const r = await stroemen(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": gkey }, body: JSON.stringify(koerper) }, s, opt, "gemini");
+      if (r.fehler) return r.fehler;
+      if (r.status) return fehler(artGemini(r.status, r.f), r.f.message, "", "gemini");
+      if (s.fehler) return fehler(artGemini(Number(s.fehler.code) || 0, s.fehler), s.fehler.message, s.text, "gemini");
+      if (s.block || (!s.text.trim() && /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(String(s.stop || "")))) return fehler("abgelehnt", null, "", "gemini");
+      if (!s.text.trim()) return fehler("antwort", null, "", "gemini");
+      return { ok: true, text: s.text.trim(), abgeschnitten: s.stop !== "STOP", modell: "gemini:" + mid, geliefert: s.modell || mid,
+               ein: s.ein, aus: s.aus, usd: null, quelle: "gemini" };
+    }
+
+    async function gemini(text, e, opt) {
+      let mid = geminiAktiv(e);
+      if (!mid) {
+        const l = await geminiModelle(e.gkey);
+        if (!l.ok) return l;
+        mid = geminiAktiv(merkeGeminiListe(e.gkey, l)) || l.best;
+      }
+      let r = await geminiEinmal(text, e.gkey, mid, opt);
+      if (!r.ok && r.art === "modell") {
+        /* Modell abgeschaltet oder umbenannt: Liste neu holen, einmal mit dem neuen Modell */
+        const l = await geminiModelle(e.gkey);
+        if (l.ok) {
+          const neu = geminiAktiv(merkeGeminiListe(e.gkey, l)) || l.best;
+          if (neu && neu !== mid) r = await geminiEinmal(text, e.gkey, neu, opt);
+        }
+      }
+      return r;
     }
 
     /**
-     * Text an Claude schicken. opt: { lang: ganzer Bogen (mehr Ausgabe), beiText(bisher), stopp(abbrechenFn) }
-     * → { ok:true, text, abgeschnitten, modell, ein, aus, usd } oder { ok:false, art, meldung }
+     * Text schicken: Claude zuerst, bei Geld-, Limit-, Last-, Schlüssel- oder Netzfehler Gemini (falls Schlüssel da).
+     * opt: { lang: ganzer Bogen (mehr Ausgabe), beiText(bisher), stopp(abbrechenFn), beiWechsel(text) }
+     * → { ok:true, text, abgeschnitten, modell, ein, aus, usd, quelle, hinweis? } oder { ok:false, art, meldung }
      */
     async function sende(text, opt) {
       opt = opt || {};
       const e = einstellung();
-      if (!e.key) return fehler("key-fehlt");
+      if (!e.key && !e.gkey) return fehler("key-fehlt");
       if (!String(text || "").trim()) return fehler("leer");
       if (typeof env.fetch !== "function") return fehler("netz");
+      if (!e.key) return gemini(String(text), e, opt);
       const m = modell(e.modell);
-      const r = await einmal(String(text), e, m, m.fallback, opt);
-      return r.ohneFallback ? einmal(String(text), e, m, false, opt) : r;
+      let r = await einmal(String(text), e, m, m.fallback, opt);
+      if (r.ohneFallback) r = await einmal(String(text), e, m, false, opt);
+      if (r.ok || !e.gkey || !WEITER.has(r.art)) return r;
+      if (opt.beiWechsel) opt.beiWechsel("Claude: " + r.meldung + " Спрашиваю запасной Gemini…");
+      const g = await gemini(String(text), e, opt);
+      if (g.ok) { g.hinweis = "Claude не ответил (" + r.meldung.replace(/\.$/, "") + "), ответил запасной Gemini."; return g; }
+      g.meldung = "Claude: " + r.meldung + " Gemini: " + g.meldung;
+      return g;
+    }
+
+    /** Beide Schlüssel prüfen, ohne Geld auszugeben (Modelllisten). → [{ ok, wer, text }] */
+    async function pruefeKeys() {
+      const e = einstellung(), out = [];
+      if (e.key) {
+        try {
+          const a = await env.fetch(URL_MODELLE, { method: "GET", headers: { "x-api-key": e.key, "anthropic-version": API_VERSION, "anthropic-dangerous-direct-browser-access": "true" } });
+          if (a.ok) out.push({ ok: true, wer: "claude", text: "Claude: ключ работает. Остаток денег так не видно — он в Claude Console." });
+          else {
+            let f = {};
+            try { f = ((await a.json()) || {}).error || {}; } catch (x) { }
+            out.push({ ok: false, wer: "claude", text: "Claude: " + fehler(artVon(a.status, f), f.message).meldung });
+          }
+        } catch (x) { out.push({ ok: false, wer: "claude", text: "Claude: " + fehler(offline() ? "offline" : "netz").meldung }); }
+      }
+      if (e.gkey) {
+        const l = await geminiModelle(e.gkey);
+        if (l.ok) {
+          const neu = merkeGeminiListe(e.gkey, l);
+          out.push({ ok: true, wer: "gemini", text: "Gemini: ключ работает, модель " + geminiAktiv(neu) + (neu.gmodell ? "" : " (автоматически)") + "." });
+        } else out.push({ ok: false, wer: "gemini", text: "Gemini: " + l.meldung });
+      }
+      return out;
     }
 
     /* ------------------------------------------------ Oberfläche */
@@ -393,37 +625,66 @@
     }
 
     function kopfZeile(titel) {
-      const kopf = el("div", "ki-kopf");
-      kopf.append(el("b", null, titel), el("span", "ki-marke", "Claude API"));
+      const kopf = el("div", "ki-kopf"), e = einstellung();
+      kopf.append(el("b", null, titel), el("span", "ki-marke", e.key && e.gkey ? "Claude + Gemini" : e.gkey ? "Gemini" : "Claude API"));
       return kopf;
     }
 
-    /** Schlüssel eingeben, Modell wählen, Schlüssel löschen */
+    /** Schlüssel eingeben (Claude und Ersatz Gemini), Modelle wählen, prüfen, löschen */
     function einstellFeld(fertig) {
       const e = einstellung();
       const f = el("div", "ki-einst");
-      const l1 = el("label", "ki-l", "Ключ Claude API");
-      const inp = el("input", "ki-inp");
-      inp.type = "password"; inp.autocomplete = "off"; inp.spellcheck = false;
-      inp.placeholder = e.key ? "сохранён: " + maske(e.key) : "sk-ant-…";
-      l1.appendChild(inp);
-      const l2 = el("label", "ki-l", "Модель");
+      const feld = (text, ph) => {
+        const l = el("label", "ki-l", text), inp = el("input", "ki-inp");
+        inp.type = "password"; inp.autocomplete = "off"; inp.spellcheck = false; inp.placeholder = ph;
+        l.appendChild(inp); return { l, inp };
+      };
+      const k1 = feld("Ключ Claude API — основной", e.key ? "сохранён: " + maske(e.key) : "sk-ant-…");
+      const l2 = el("label", "ki-l", "Модель Claude");
       const sel = el("select", "ki-sel");
       MODELLE.forEach(m => { const o = el("option", null, m.name + " · " + m.text); o.value = m.id; sel.appendChild(o); });
       sel.value = e.modell;
       l2.appendChild(sel);
-      const meld = el("p", "pf-klein ki-fehler"); meld.setAttribute("role", "status");
+      const k2 = feld("Ключ Gemini — запасной (Google AI Studio)", e.gkey ? "сохранён: " + maskeG(e.gkey) : "AIza…");
+      const l3 = el("label", "ki-l", "Модель Gemini");
+      const gsel = el("select", "ki-sel");
+      const auto = waehleGemini(e.gliste);
+      const o0 = el("option", null, "автоматически" + (auto ? " (сейчас " + auto + ")" : " — новейшая Flash")); o0.value = ""; gsel.appendChild(o0);
+      e.gliste.forEach(m => { const o = el("option", null, m.id); o.value = m.id; gsel.appendChild(o); });
+      gsel.value = e.gmodell;
+      l3.appendChild(gsel);
+      l3.hidden = !e.gkey;
+      const lm = el("label", "ki-l ki-check");
+      const merk = el("input"); merk.type = "checkbox"; merk.checked = e.merken;
+      lm.append(merk, env.document.createTextNode(" Запомнить ключи на этом устройстве"));
+      const meld = el("div", "pf-klein ki-fehler"); meld.setAttribute("role", "status");
+      const zeige = zeilen => { leere(meld); zeilen.forEach(z => meld.appendChild(el("p", z.ok ? "ki-ok" : "", z.text))); };
       const reihe = el("div", "ki-reihe");
-      reihe.appendChild(knopf("Сохранить", "btn primary klein", () => {
-        const r = speichere({ key: inp.value, modell: sel.value });
-        if (!r.ok) { meld.textContent = r.meldung; return; }
-        inp.value = ""; fertig();
+      reihe.appendChild(knopf("Сохранить", "btn primary klein", async () => {
+        const gNeu = String(k2.inp.value || "").trim();
+        const r = speichere({ key: k1.inp.value, modell: sel.value, gkey: k2.inp.value, gmodell: gsel.value, merken: merk.checked });
+        if (!r.ok) { zeige([{ ok: false, text: r.meldung }]); return; }
+        k1.inp.value = ""; k2.inp.value = "";
+        if (gNeu) {
+          /* neuer Gemini-Schlüssel: gleich die Modellliste holen — das prüft ihn auch */
+          zeige([{ ok: true, text: "Сохранено. Проверяю ключ Gemini…" }]);
+          const l = await geminiModelle(einstellung().gkey);
+          if (!l.ok) { zeige([{ ok: false, text: "Ключ Gemini сохранён, но: " + l.meldung }]); return; }
+          merkeGeminiListe(einstellung().gkey, l);
+        }
+        fertig();
       }));
-      if (e.key) reihe.appendChild(knopf("Удалить ключ", "btn ghost klein", () => { loescheKey(); fertig(); }));
-      f.append(l1, l2, reihe, meld,
-        el("p", "pf-klein", "Ключ создаётся в Claude Console (platform.claude.com → API Keys). Это отдельный платный счёт: подписка claude.ai и кредиты Claude Code к нему не относятся. Поставь там лимит расходов на месяц."),
-        el("p", "pf-klein", "Ключ хранится только в этом браузере. В резервную копию и в перенос между устройствами он не попадает — на другом устройстве введи его ещё раз. PIN приложения ключ не защищает."),
-        el("p", "pf-klein", "При проверке в Anthropic (api.anthropic.com) уходят задание, образец решения и твой ответ. Цены в списке — оценка для одного ответа; целый экзамен стоит примерно в 5–10 раз больше."));
+      if (e.key || e.gkey) reihe.appendChild(knopf("Проверить ключи", "btn ghost klein", async () => {
+        zeige([{ ok: true, text: "Проверяю… (это бесплатно: запрашивается только список моделей)" }]);
+        zeige(await pruefeKeys());
+      }));
+      if (e.key) reihe.appendChild(knopf("Удалить ключ Claude", "btn ghost klein", () => { loescheKey("claude"); fertig(); }));
+      if (e.gkey) reihe.appendChild(knopf("Удалить ключ Gemini", "btn ghost klein", () => { loescheKey("gemini"); fertig(); }));
+      f.append(k1.l, l2, k2.l, l3, lm, reihe, meld,
+        el("p", "pf-klein", "Порядок: сначала Claude. Если на счёте Claude кончились деньги, исчерпан лимит, сервис перегружен, ключ не принят или api.anthropic.com недоступен — тот же запрос сразу уходит в Gemini. Есть только ключ Gemini — работает только Gemini."),
+        el("p", "pf-klein", "Ключ Claude: Claude Console (platform.claude.com → API Keys). Это отдельный счёт с предоплатой: пополни на небольшую сумму и не включай автопополнение — больше не спишется. Подписка claude.ai сама его не оплачивает; в тарифах Max, Ultra и Team можно забрать ежемесячные API-кредиты (claude.ai → Settings → Billing). Ключ Gemini: Google AI Studio (aistudio.google.com/apikey); у Google есть бесплатный лимит в минуту и в день."),
+        el("p", "pf-klein", "Ключи хранятся только в этом браузере и никуда, кроме Anthropic и Google, не уходят. В резервную копию и в перенос между устройствами они не попадают. Лучше свой ключ на каждое устройство — потерял телефон, удалил один ключ. Без галочки «Запомнить» ключи стираются при закрытии браузера (для рабочего или чужого компьютера). PIN приложения ключи не защищает."),
+        el("p", "pf-klein", "При проверке уходят задание, образец решения и твой ответ — без личных данных. Бесплатный тариф Google может использовать запросы для улучшения своих сервисов. Цены Claude в списке — оценка для одного ответа; целый экзамен стоит примерно в 5–10 раз больше."));
       const v = verbrauchText();
       if (v) f.appendChild(el("p", "pf-klein", v));
       return f;
@@ -459,14 +720,15 @@
       const wach = await wachBleiben();
       let r;
       try {
-        r = await sende(text, { lang, system: extra.system, beiText: t => { ui.live.textContent = t; }, stopp: f => { ui.abbruch = f; } });
+        r = await sende(text, { lang, system: extra.system, beiText: t => { ui.live.textContent = t; }, stopp: f => { ui.abbruch = f; },
+                                beiWechsel: t => { ui.status.textContent = t; ui.live.textContent = ""; } });
       } catch (x) { r = fehler("netz"); }
       if (wach) wach();
       laufend.delete(id);
       ui.abbruch = null;
       ui.live.hidden = true; ui.live.textContent = "";
       ui.sperre(false);
-      if (r.ok) ui.status.textContent = r.abgeschnitten ? "Ответ оборван: он не поместился целиком." : "";
+      if (r.ok) ui.status.textContent = [r.hinweis || "", r.abgeschnitten ? "Ответ оборван: он не поместился целиком." : ""].filter(Boolean).join(" ");
       else {
         ui.status.className = "pf-klein ki-status ki-fehler";
         ui.status.textContent = r.meldung + (r.art === "stopp" ? "" : (extra.beiFehler != null ? extra.beiFehler : " Копирование ниже работает как раньше."));
@@ -474,12 +736,13 @@
       return r;
     }
 
-    const metaText = x => modell(x.modell).name + " · " + usdText(x.usd) + " · " + datum(x.t);
+    const metaText = x => (/^gemini:/.test(String(x.modell || "")) ? "Gemini " + String(x.modell).slice(7)
+                                                                     : modell(x.modell).name + " · " + usdText(x.usd)) + " · " + datum(x.t);
 
     /* Beschriftungen des Blocks: Standard = Antwort prüfen; erklaer() tauscht sie aus */
     const T_PRUEFEN = {
       titel: "Проверка прямо здесь",
-      ohneKey: "Ответ можно проверить на этой странице, без копирования в чат. Нужен свой ключ Claude API (оплата по расходу).",
+      ohneKey: "Ответ можно проверить на этой странице, без копирования в чат. Нужен свой ключ API: Claude (оплата по расходу) и/или Gemini (у Google есть бесплатный лимит).",
       los: "Проверить здесь", neu: "Проверить заново", status: "", was: "Bewertung",
       alt: "Ответ или задание изменились после этой проверки.",
       frage: "Спросить по этому разбору…",
@@ -488,7 +751,7 @@
     };
     const T_ERKLAER = {
       titel: "Объяснение по-русски",
-      ohneKey: "Claude объяснит по-русски прямо на этой странице. Нужен свой ключ Claude API (оплата по расходу). Без ключа — кнопки копирования ниже.",
+      ohneKey: "ИИ объяснит по-русски прямо на этой странице. Нужен свой ключ API: Claude и/или Gemini. Без ключа — кнопки копирования ниже.",
       los: "Объяснить здесь", neu: "Объяснить заново", status: "Объясняю… текст появляется по мере готовности.", was: "Erklärung",
       alt: "Текст изменился после этого объяснения.",
       frage: "Спросить по этому объяснению…",
@@ -590,7 +853,7 @@
       const zeichne = () => {
         leere(box);
         box.appendChild(kopfZeile("Весь экзамен — проверка здесь"));
-        if (!hatKey()) { ohneKey(box, zeichne, "Весь экзамен можно проверить на этой странице: разбор и баллы придут сюда, без копирования. Нужен свой ключ Claude API (оплата по расходу)."); return; }
+        if (!hatKey()) { ohneKey(box, zeichne, "Весь экзамен можно проверить на этой странице: разбор и баллы придут сюда, без копирования. Нужен свой ключ API: Claude и/или Gemini."); return; }
         const ui = { abbruch: null };
         ui.status = el("p", "pf-klein ki-status"); ui.status.setAttribute("role", "status");
         ui.live = el("div", "ki-live"); ui.live.hidden = true;
@@ -615,7 +878,7 @@
         ui.sperre = an => { b1.disabled = b2.disabled = zahn.disabled = an; halt.hidden = !an; };
         reihe.append(b1, b2, halt, zahn);
         box.append(reihe, einst,
-          el("p", "pf-klein", "Claude получает задания, твои ответы и решения. Блок PUNKTE из разбора попадёт в поле «Punkte einfügen»: посмотри баллы и нажми «Übernehmen». «Только текстовые ответы» дешевле: числовые поля приложение проверяет само. Схемы-картинки и фото ответов не отправляются."),
+          el("p", "pf-klein", "ИИ получает задания, твои ответы и решения. Блок PUNKTE из разбора попадёт в поле «Punkte einfügen»: посмотри баллы и нажми «Übernehmen». «Только текстовые ответы» дешевле: числовые поля приложение проверяет само. Схемы-картинки и фото ответов не отправляются."),
           ui.status, ui.live);
         const x = gemerkt(id);
         if (x) {
@@ -631,10 +894,10 @@
       return box;
     }
 
-    return { einstellung, speichere, loescheKey, hatKey, verlauf, merke, gemerkt, verbrauchText, sende, block, erklaer, bogen, male };
+    return { einstellung, speichere, loescheKey, hatKey, verlauf, merke, gemerkt, verbrauchText, sende, pruefeKeys, geminiModelle, block, erklaer, bogen, male };
   }
 
-  const api = Object.assign({ create, MODELLE, SYSTEM, SYSTEM_ERKLAER, erklaerAufgabe, erklaerTheorie, FEHLER, SK_GEHEIM, SK_VERLAUF, kennung, maske, usdText, artVon, sseLeser, sammler, rueckfrage, inline, bloecke },
+  const api = Object.assign({ create, MODELLE, SYSTEM, SYSTEM_ERKLAER, erklaerAufgabe, erklaerTheorie, FEHLER, FEHLER_G, SK_GEHEIM, SK_VERLAUF, WEITER, kennung, maske, maskeG, usdText, artVon, artGemini, sseLeser, sammler, sammlerGemini, geminiListe, waehleGemini, rueckfrage, inline, bloecke },
                             create(root));
   root.GENKIAPI = api;
   if (typeof module === "object" && module.exports) module.exports = api;

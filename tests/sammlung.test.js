@@ -181,4 +181,58 @@ assert.ok(lies("gen/start.js").includes('key: "sammlung"') && lies("gen/finder.j
 const azubi = lies("gen/azubi.js");
 assert.ok(/KLASSE_OK = \/\^fs-/.test(azubi), "Player lässt nur fs-Klassen durch");
 
-console.log("sammlung: 12 Blöcke, 79 Unterthemen, 237 Aufgaben, 694 Teilaufgaben, 2634 Punkte, " + bilder + " Zeichnungen, Module und Einbau OK");
+
+/* ------------------------------------------- Katalog AP2 2025: Hinweise --- */
+{
+  const K2 = require("../gen/katalog-ap2-daten.js");
+  const KAT = S.KATALOG, AE = K2.aenderungen;
+  const alle = [];
+  for (const nr of Object.keys(window.IHK_SAMMLUNG_BLOCK).sort()) for (const th of window.IHK_SAMMLUNG_BLOCK[nr].themen) alle.push(th);
+  const thema = code => { const t = alle.find(x => x.code === code); assert.ok(t, "Unterthema fehlt: " + code); return t; };
+  const nackt = x => JSON.stringify(x).replace(/<[^>]+>/g, " ");
+  assert.ok(S.MUSTER_WEG.test(thema("UML-07").titel), "UML-07 ist das Struktogramm/PAP-Thema");
+  assert.ok(/Künstliche Intelligenz/.test(thema("QU-04").titel));
+  assert.ok(/IoT/.test(thema("NET-01").titel));
+  assert.strictEqual(S.katalogThema("UML-07").art, "weg");
+  assert.strictEqual(S.katalogThema("DB-01"), null);
+  /* „erwähnt“ = genau die Unterthemen außer UML-07, in denen Struktogramm/PAP vorkommt */
+  const erw = alle.filter(t => t.code !== "UML-07" && S.MUSTER_WEG.test(nackt(t))).map(t => t.code).sort();
+  assert.deepStrictEqual(erw, KAT.erwaehnt.slice().sort(), "Liste der Erwähnungen passt nicht mehr zu den Daten");
+  assert.strictEqual(S.katalogThema("ALG-06").art, "erwaehnt");
+  /* je gestrichenem Punkt des Katalogs ein Satz; je neuem Punkt ein Eintrag */
+  assert.strictEqual(KAT.weg.length, AE.entfernt.length);
+  assert.ok(/Struktogramm/.test(AE.entfernt[0][0]) && /IoT/.test(AE.entfernt[1][0]) && /Load/.test(AE.entfernt[2][0]) && /Warehouse/.test(AE.entfernt[3][0]));
+  assert.deepStrictEqual(Object.keys(KAT.neu), AE.neu.map(e => e[0]), "Einträge „neu“ = Liste des Katalogs, gleiche Reihenfolge");
+  const STICH = {
+    "SQL-Beiblatt (SQL-Syntax im Anhang)": /SQL/, "Anomalien, Redundanzen": /anomalie/i, "Last- und Performancetest": /lasttest|performancetest/i,
+    "Man-in-the-Middle, SQL-Injection, DDoS": /man-in-the-middle|sql-injection|ddos/i, "TOM (technische und organisatorische Maßnahmen)": /\bTOM\b|technische und organisatorische/i,
+    "Switch, Bridge, Router": /\bswitch\b|\brouter\b/i, "Monitoring": /monitoring/i, "Programm- und Konfigurationsdokumentation": /dokumentation/i,
+    "NAS, SAN (aus AP1)": /\bNAS\b|\bSAN\b/, "Softwarequalitätsmerkmale (aus AP1)": /ISO\/IEC 25010|qualitätsmerkmal/i,
+    "Cyber-physische Systeme": /sensor|aktor/i, "TDD": /\bTDD\b|test-driven|testgetrieben/i, "Scrum": /scrum/i, "Architekturmuster MVC": /\bMVC\b/,
+    "Kapselung": /kapselung/i, "Bubble, Selection, Insertion Sort": /bubble.?sort|selection.?sort|insertion.?sort/i
+  };
+  Object.entries(KAT.neu).forEach(([lab, codes]) => codes.forEach(c => {
+    assert.ok(STICH[lab], "Stichwort fehlt für " + lab);
+    assert.ok(STICH[lab].test(nackt(thema(c))), lab + ": in " + c + " nicht gefunden");
+  }));
+  /* ohne eigenes Unterthema: nur die genannte Nebenbei-Stelle */
+  assert.deepStrictEqual(Object.keys(KAT.neuNebenbei).sort(), Object.keys(KAT.neu).filter(k => !KAT.neu[k].length).sort());
+  assert.deepStrictEqual(alle.filter(t => /radius|kerberos/i.test(nackt(t))).map(t => t.code), ["SEC-04"]);
+  assert.deepStrictEqual(alle.filter(t => /\bSMB\b|CIFS|ODBC/.test(nackt(t))).map(t => t.code), ["NET-02"]);
+
+  /* alte Bögen: Struktogramm/PAP-Hinweis genau dort, wo es vorkommt */
+  assert.strictEqual(A.vorKatalog2025("Winter 2024/25"), true);
+  assert.strictEqual(A.vorKatalog2025("Sommer 2025"), false);
+  assert.strictEqual(A.vorKatalog2025("Winter 2026/27"), false);
+  assert.strictEqual(A.vorKatalog2025(""), false);
+  const P = (() => { try { require("../privat/ap2-paket.js"); return window.IHK_AZUBI; } catch (e) { return null; } })();
+  if (P) {
+    const treffer = [];
+    P.module.forEach(m => (m.aufgaben || []).forEach(a => (a.teile || []).forEach(t => { if (A.katalogWeg(m, t)) treffer.push(t.id); })));
+    assert.deepStrictEqual(treffer.sort(), ["ga1-2023-s-2ba", "ga1-2023-s-2bc", "ga1-2023-s-2bd", "ga2-2021-w-1c", "ga2-2022-s-1a",
+      "ga2-2022-w-1a", "ga2-2022-w-1b", "ga2-2022-w-1d", "ga2-2023-s-2a"]);
+  }
+  assert.strictEqual(A.katalogWeg({ sammlung: true, termin: "Sommer 2023" }, { text: "Struktogramm" }), false, "Sammlung hat eigene Hinweise");
+}
+
+console.log("sammlung: 12 Blöcke, 79 Unterthemen, 237 Aufgaben, 694 Teilaufgaben, 2634 Punkte, " + bilder + " Zeichnungen, Module, Einbau und Katalog-Hinweise OK");

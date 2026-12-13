@@ -36,3 +36,9 @@
 
 /* Abstand zu den Kopierknöpfen darunter (gen/ai-chat.js) */
 .ki-box + .pf-ai{margin-top:12px}
+
+/* Einstellungen: Haken „Запомнить“, Ergebnis „Проверить ключи“ */
+.ki-check{display:flex; align-items:center; gap:8px; min-height:40px; color:var(--ink); font-weight:600}
+.ki-check input{width:20px; height:20px; margin:0; flex:0 0 auto}
+.ki-fehler p{margin:4px 0}
+.ki-fehler .ki-ok{color:var(--ok)}

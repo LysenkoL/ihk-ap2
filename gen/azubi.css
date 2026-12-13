@@ -341,3 +341,6 @@
 .az-neueste > b{font-family:var(--display); font-size:18px; line-height:1.25}
 .az-neueste-info{font-size:13px; line-height:1.45; color:var(--ink)}
 .az-neueste .steuer{margin-top:8px}
+
+/* Alter Bogen (vor Sommer 2025): Struktogramm/PAP seitdem gestrichen */
+.az-katweg{border-left:3px solid var(--warn); background:var(--warn-soft); border-radius:6px; padding:7px 10px; font-size:13px; line-height:1.45; margin:8px 0}
