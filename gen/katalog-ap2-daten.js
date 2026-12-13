@@ -221,7 +221,7 @@
     neu: true, pruefung: "GA1", trainieren: [Q("speicher"), Q("netz"), S("IT-Betrieb")] });
 
   punkt("02.03.01", 22, { titel: "Softwareanforderungen und Qualitätsmerkmale", ru: "Требования к ПО и характеристики качества",
-    stichworte: ["Änderbarkeit, Wartbarkeit", "Benutzbarkeit", "Effizienz", "Funktionalität", "Übertragbarkeit", "Zuverlässigkeit", "Normen (ISO/IEC 25010)"],
+    stichworte: ["Änderbarkeit/Erweiterbarkeit", "Wartbarkeit", "Benutzbarkeit", "Effizienz", "Funktionalität", "Übertragbarkeit", "Zuverlässigkeit", "Normen anwenden"],
     neu: true, pruefung: "GA1", trainieren: [Q("qualitaet"), Q("anforderungen"), S("Qualität & Test"), A("ga1-test")] });
   punkt("02.03.02", 22, { titel: "Mit Modellen planen: ERM, UML, Mockup", ru: "Планировать с моделями: ERM, UML, макет",
     stichworte: ["ER-Modell", "relationales Modell", "UML: Klassen, Aktivität, Anwendungsfall, Sequenz, Zustand", "Mockup"],
@@ -319,7 +319,7 @@
   punkt("02.04.22", 24, { titel: "SQL: Tabellen, Abfragen, Datenpflege", ru: "SQL: таблицы, запросы, изменение данных",
     stichworte: ["CREATE und ALTER TABLE", "CREATE INDEX", "INSERT, UPDATE, DELETE", "SELECT mit WHERE, Unterabfrage", "ORDER BY", "GROUP BY, HAVING", "JOIN über mehrere Tabellen", "Aggregatfunktionen", "SQL-Beiblatt (Anhang)"],
     neu: true, pruefung: "GA2", trainieren: [SQL(), L("sql"), A("ga2-sql")],
-    luecke: "В SQL-тренажёре нет задания на CREATE INDEX." });
+    hinweis: "CREATE INDEX стоит в этом пункте, но не на листе SQL-Syntax (Beiblatt) — синтаксис надо знать наизусть: CREATE INDEX имя ON Tabelle (Spalte)." });
 
   punkt("02.05.01", 25, { titel: "Datenschutz und Datensicherheit in Anwendungen", ru: "Защита и безопасность данных в приложениях",
     stichworte: ["Integrität, Authentizität", "digitale Signatur", "Verschlüsselungsverfahren", "Archivierung: Fristen, Pflichten", "Authentifizierung, Autorisierung"],
@@ -456,7 +456,8 @@
   punkt("A.05", "38–39", { titel: "SQL-Syntax (Beiblatt)", ru: "Справочный лист по SQL",
     stichworte: ["CREATE, ALTER, DROP TABLE", "Schlüssel und Datentypen", "SELECT, JOIN, Unterabfrage", "GROUP BY, HAVING, ORDER BY", "INSERT, UPDATE, DELETE", "CREATE USER, GRANT, REVOKE", "Aggregat-, Text- und Datumsfunktionen", "UNION, LIKE, IS NULL"],
     neu: true, pruefung: "GA2", trainieren: [SQL(), L("sql"), A("ga2-sql")],
-    luecke: "В SQL-тренажёре нет: CREATE INDEX, DROP TABLE, RIGHT JOIN, UNION, CREATE USER/GRANT/REVOKE, STDDEV/VARIANCE/CORR, функции дат (DATEADD, DATEDIFF, MONTH …) и строк (LEFT, RIGHT)." });
+    hinweis: "На листе: дата в формате DD.MM.YYYY; CREATE INDEX, BOOLEAN и BLOB на листе нет. Строковых функций UPPER/TRIM/CONCAT/REPLACE на листе тоже нет — в тренажёре они как дополнение.",
+    luecke: "В SQL-тренажёре нет отдельных заданий на DROP TABLE и STDDEV/VARIANCE/CORR (в свободном режиме эти функции работают)." });
   punkt("A.06", "40–42", { titel: "UML-Notation", ru: "Нотация UML",
     stichworte: ["Anwendungsfall: include, extend", "Aktivität: Start, Ende, Gabelung, Entscheidung, Schwimmbahn", "Klasse: Sichtbarkeit, Multiplizität, Aggregation, Komposition", "Sequenz: synchron, asynchron, alt, loop", "Zustand: Ereignis [Bedingung] / Aktion"],
     pruefung: "GA1+GA2", trainieren: [L("uml"), P("uml-sequenz"), D("klasse"), Q("oop")] });
@@ -485,7 +486,7 @@
       ["Monitoring", ["02.01.11", "02.01.12"]],
       ["Programm- und Konfigurationsdokumentation", ["02.01.13"]],
       ["NAS, SAN (aus AP1)", ["02.02.06"]],
-      ["Softwarequalitätsmerkmale nach ISO (aus AP1)", ["02.03.01"]],
+      ["Softwarequalitätsmerkmale (aus AP1)", ["02.03.01"]],
       ["Cyber-physische Systeme", ["02.03.06"]],
       ["TDD", ["02.03.08"]],
       ["Scrum", ["02.04.02"]],
@@ -496,13 +497,16 @@
     nichtGefunden: "SSO и MVVM упоминаются в обзорах, но на страницах каталога AP2 FIAE прямо не названы. В приложении они разобраны (Kerberos/SSO, MVVM) — как дополнение.",
     entfernt: [
       ["Struktogramm, PAP", "Контрольные структуры — псевдокодом или диаграммой активности."],
-      ["KI, IoT, Blockchain, Big Data как отдельные «модные» темы", "В пунктах AP2 FIAE их нет; KI во 2-м издании стоит в AP1."],
+      ["IoT, Blockchain, Big Data как отдельные «модные» темы", "В пунктах AP2 FIAE их нет. IoT живёт дальше как «Cyber-physische Systeme» (02.03.06)."],
       ["Load Balancing", "В пункте о доступности сервисов (02.01.08) не назван."],
       ["Data Warehouse", "Назван только Data Lake (02.02.05)."]
     ],
     auch: [
       "SQL и RAID по вводной странице каталога теперь только во второй части (AP2).",
-      "Каталог действует с AP2 лета 2025; экзамены до этого составлялись по 1-му изданию."
+      "Каталог действует с AP2 лета 2025; экзамены до этого составлялись по 1-му изданию.",
+      "KI каталог называет новой темой (вводная страница, S. 3), но поставил её в AP1 — в пунктах AP2 её нет.",
+      "Каталог описывает темы, но не ограничивает их: спросить могут всё, что есть в Ausbildungsordnung (S. 3).",
+      "Английский входит во все части экзамена, а не в отдельное задание (S. 4)."
     ]
   };
 

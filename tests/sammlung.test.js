@@ -201,13 +201,13 @@ assert.ok(/KLASSE_OK = \/\^fs-/.test(azubi), "Player lässt nur fs-Klassen durch
   assert.strictEqual(S.katalogThema("ALG-06").art, "erwaehnt");
   /* je gestrichenem Punkt des Katalogs ein Satz; je neuem Punkt ein Eintrag */
   assert.strictEqual(KAT.weg.length, AE.entfernt.length);
-  assert.ok(/Struktogramm/.test(AE.entfernt[0][0]) && /KI/.test(AE.entfernt[1][0]) && /Load/.test(AE.entfernt[2][0]) && /Warehouse/.test(AE.entfernt[3][0]));
+  assert.ok(/Struktogramm/.test(AE.entfernt[0][0]) && /IoT/.test(AE.entfernt[1][0]) && /Load/.test(AE.entfernt[2][0]) && /Warehouse/.test(AE.entfernt[3][0]));
   assert.deepStrictEqual(Object.keys(KAT.neu), AE.neu.map(e => e[0]), "Einträge „neu“ = Liste des Katalogs, gleiche Reihenfolge");
   const STICH = {
     "SQL-Beiblatt (SQL-Syntax im Anhang)": /SQL/, "Anomalien, Redundanzen": /anomalie/i, "Last- und Performancetest": /lasttest|performancetest/i,
     "Man-in-the-Middle, SQL-Injection, DDoS": /man-in-the-middle|sql-injection|ddos/i, "TOM (technische und organisatorische Maßnahmen)": /\bTOM\b|technische und organisatorische/i,
     "Switch, Bridge, Router": /\bswitch\b|\brouter\b/i, "Monitoring": /monitoring/i, "Programm- und Konfigurationsdokumentation": /dokumentation/i,
-    "NAS, SAN (aus AP1)": /\bNAS\b|\bSAN\b/, "Softwarequalitätsmerkmale nach ISO (aus AP1)": /ISO\/IEC 25010|qualitätsmerkmal/i,
+    "NAS, SAN (aus AP1)": /\bNAS\b|\bSAN\b/, "Softwarequalitätsmerkmale (aus AP1)": /ISO\/IEC 25010|qualitätsmerkmal/i,
     "Cyber-physische Systeme": /sensor|aktor/i, "TDD": /\bTDD\b|test-driven|testgetrieben/i, "Scrum": /scrum/i, "Architekturmuster MVC": /\bMVC\b/,
     "Kapselung": /kapselung/i, "Bubble, Selection, Insertion Sort": /bubble.?sort|selection.?sort|insertion.?sort/i
   };
