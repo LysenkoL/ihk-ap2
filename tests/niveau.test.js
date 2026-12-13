@@ -67,6 +67,11 @@ assert.strictEqual(R(null, null, null).status, "offen", "нет данных");
 assert.strictEqual(R(20, null, null).status, "nein", "ниже 30 — нет, даже без остальных данных");
 assert.strictEqual(R(40, null, 60).status, "offen");
 assert.ok(R(1, 2, 3).bedingung.indexOf("проект ≥ 50") >= 0);
+/* Projekt=50, GA1=50, GA2=50, WiSo=30: Teil 2 ergibt 47.5.
+   Der Teilbereich-Check bleibt positiv, darf aber nie einen Pass behaupten. */
+const grenzfall = R(50, 50, 30);
+assert.strictEqual(grenzfall.status, "ja");
+assert.match(grenzfall.grenze, /не прогноз сдачи.*взвешенный результат Teil 2.*AP1/);
 
 /* ---------------------------------------------------- Выбор части --- */
 assert.strictEqual(N.zuerst({ ga1: 70, ga2: 45, wiso: 60 }), "ga2", "самый низкий балл");

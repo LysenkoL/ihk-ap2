@@ -221,7 +221,11 @@
       const offen = PLAN.filter(t => w[t.id] == null);
       if (offen.length) c.appendChild(el("p", "pt-muted", "Оцени текстовые ответы в " + offen.map(t => t.name).join(", ") + " по образцу — тогда появится итог и проверка правила."));
       else {
-        if (N && N.regel) { const r = N.regel(w); c.appendChild(el("p", r.status === "ja" ? "pt-ok" : "pt-alert", r.bedingung + " — " + r.text)); }
+        if (N && N.regel) {
+          const r = N.regel(w);
+          c.appendChild(el("p", r.status === "nein" ? "pt-alert" : "pt-muted", "Пороги по частям. " + r.bedingung + " " + r.text + "."));
+          c.appendChild(el("p", "pt-muted", r.grenze));
+        }
         const unter = PLAN.filter(t => w[t.id] < 50);
         if (unter.length && root.GENMUENDLICH) c.appendChild(knopf("Потренировать устное дополнение (" + unter.map(t => t.name).join(", ") + ")", () => root.GENMUENDLICH.oeffnen(), "ghost"));
       }

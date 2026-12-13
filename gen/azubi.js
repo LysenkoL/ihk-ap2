@@ -593,6 +593,7 @@
     laden().then(() => fremdLaden(id)).then(() => {
       if (id && !modul(id)) id = null;
       lauffStop();
+      if (!id && opt && ["alle", "ga1", "ga2", "wiso"].includes(opt.bereich)) bereichFilter = opt.bereich;
       VIEW = id ? { art: (opt && opt.ergebnis) ? "ergebnis" : "modul", id, ziel: opt && opt.ziel, modus: opt && opt.modus } : { art: "liste" };
       zeichnen();
       zeigen();

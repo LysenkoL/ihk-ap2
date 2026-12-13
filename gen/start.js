@@ -342,9 +342,21 @@ window.GENSTART = (function () {
     return document.querySelector('#scStart > details.st-block[data-key="' + key + '"]');
   }
 
+  function mobileDetails(offen) {
+    const s = $("scStart");
+    if (!s) return;
+    s.classList.toggle("st-details-open", offen);
+    const b = $("stMobileDetails");
+    if (b) {
+      b.setAttribute("aria-expanded", String(offen));
+      b.textContent = offen ? "Свернуть план и инструменты" : "План и все инструменты";
+    }
+  }
+
   function oeffneBlock(key, zielId) {
     const d = document.querySelector('details.st-block[data-key="' + key + '"]');
     if (!d) return false;
+    mobileDetails(true);
     d.open = true;
     merkeOffen();
     const ziel = (zielId && $(zielId) && !$(zielId).hidden) ? $(zielId) : d;
@@ -609,6 +621,7 @@ window.GENSTART = (function () {
     const hk = el("div", "st-hkopf");
     hk.appendChild(el("span", "st-hlabel", "Следующий шаг" + (e.tag ? " · " + kurzDatum(new Date(e.tag.key + "T00:00:00")) : "")));
     if (e.minuten) hk.appendChild(el("span", "st-hmin", e.minuten + " min"));
+    hk.appendChild(el("span", "st-hlabel st-hlabel-mobile", "Сегодня"));
     h.appendChild(hk);
     const links = el("div", "st-htxt");
     const titel = el("div", "st-htitel");
@@ -659,8 +672,35 @@ window.GENSTART = (function () {
     h.appendChild(akt);
     k.appendChild(h);
 
+    /* Handy: Prüfungsbereiche sind erreichbar, ohne die Werkzeugliste zu öffnen. */
+    const mobil = el("div", "st-mobil");
+    if (window.GENAZUBI) {
+      const titel = el("h2", "st-mobil-title", "Экзаменационные бланки");
+      mobil.appendChild(titel);
+      const teile = el("div", "st-mobil-teile");
+      [["ga1", "GA1"], ["ga2", "GA2"], ["wiso", "WiSo"]].forEach(([bereich, name]) => {
+        const b = el("button", "btn st-mobil-knopf", name);
+        b.type = "button";
+        b.setAttribute("aria-label", "Бланки " + name);
+        b.onclick = () => window.GENAZUBI.oeffnen(null, { bereich });
+        teile.appendChild(b);
+      });
+      mobil.appendChild(teile);
+    }
+    const mehr = el("button", "btn st-mobil-mehr");
+    mehr.type = "button";
+    mehr.id = "stMobileDetails";
+    mehr.setAttribute("aria-controls", "htKarte nvKarte stKacheln");
+    mehr.onclick = () => mobileDetails(!$("scStart").classList.contains("st-details-open"));
+    mobil.appendChild(mehr);
+    k.appendChild(mobil);
+    const s = $("scStart");
+    mobileDetails(s.classList.contains("st-details-open"));
+    s.classList.add("st-mobile-ready");
+
     /* Kacheln */
     const g = el("div", "st-kacheln");
+    g.id = "stKacheln";
     const kachel = (name, unten, ziel, ik, warn) => {
       const t = el("button", "st-kachel" + (warn ? " warn" : ""));
       t.type = "button";

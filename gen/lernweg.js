@@ -437,7 +437,7 @@
     practice.appendChild(el("p",null,"Выбери режим: сначала с объяснением, затем на новом варианте без помощи. К похожей задаче полезно вернуться в другой день."));
     if(u.practice&&root.GENPRAXIS)practice.appendChild(button("Открыть практику",()=>root.GENPRAXIS.oeffnen(u.practice),true));
     if(u.trainer==="sql"&&root.GENSQL)practice.appendChild(button("Открыть SQL-тренажёр",()=>root.GENSQL.oeffnen(),true));
-    if(u.trainer==="wiso"&&root.GENAZUBI)practice.appendChild(button("Открыть мои бланки WiSo",()=>root.GENAZUBI.oeffnen(null),true));
+    if(u.trainer==="wiso"&&root.GENAZUBI)practice.appendChild(button("Открыть мои бланки WiSo",()=>root.GENAZUBI.oeffnen(null,{bereich:"wiso"}),true));
     if(u.trainer==="wiso"&&root.GENLERNEN&&root.GENLERNEN.themenIm){
       const wt=root.GENLERNEN.themenIm("wiso");
       if(wt.length){

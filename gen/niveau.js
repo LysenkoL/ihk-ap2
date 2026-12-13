@@ -8,10 +8,9 @@
    тренажёры в балл не входят: они завысили бы уровень.
 
    Пороги IHK: ниже 30 ungenügend, 30–49 mangelhaft, от 50 ausreichend.
-   Правило FiAusbV § 16: Teil 2 сдан, если не меньше 3 из 4 частей
-   (проект, GA1, GA2, WiSo) ≥ 50 и ни одна не ниже 30. Проект здесь не
-   вводится — показываем условие «если проект ≥ 50». Это не калькулятор
-   итоговой оценки (его Лена исключила 03.10).
+   FiAusbV § 16: проверяем только пороги по отдельным областям
+   при условии, что проект ≥ 50. Взвешенные результаты Teil 2 и всего
+   экзамена не вычисляются. Это не калькулятор итоговой оценки.
 
    gen/start.js не меняется: renderStart() оборачивается, как в heute.js.
    Ничего не хранит — всё читается из ap2:azubi:* и ap2:lernstand.
@@ -83,7 +82,8 @@
     if (status === "ja") text = mittel.length ? "сейчас выполняется: одна часть 30–49 (" + mittel[0] + "), остальные ≥ 50" : "сейчас выполняется: все письменные части ≥ 50";
     else if (status === "nein") text = "сейчас не выполняется: " + (unter30.length ? "ниже 30 — " + unter30.join(", ") : "две части 30–49 — " + mittel.join(", "));
     else text = "пока не ясно: нет данных по " + fehlt.join(", ");
-    return { status, text, fehlt, unter30, mittel, bedingung: "Если проект ≥ 50: из письменных можно одну 30–49, ни одной ниже 30." };
+    return { status, text, fehlt, unter30, mittel, bedingung: "Если проект ≥ 50: минимум две письменные части ≥ 50 и ни одной ниже 30.",
+      grenze: "Это не прогноз сдачи: отдельно учитываются взвешенный результат Teil 2 и общий результат AP1 + AP2 — оба должны быть не ниже ausreichend." };
   }
 
   /** Что тренировать первым: часть без данных, иначе с самым низким баллом */
@@ -174,7 +174,7 @@
       b.setAttribute("aria-hidden", "true");
       return b;
     }
-    const regelZeichen = s => s === "ja" ? "✓" : s === "nein" ? "✗" : "?";
+    const regelZeichen = s => s === "ja" ? "ℹ" : s === "nein" ? "✗" : "?";
 
     /* ---- Карточка на главной ---- */
     function fuellen(k) {
@@ -196,9 +196,9 @@
         ul.appendChild(li);
       });
       k.appendChild(ul);
-      const r = el("p", "nv-regel " + st.regel.status);
+      const r = el("p", "nv-regel " + (st.regel.status === "ja" ? "offen" : st.regel.status));
       r.appendChild(el("span", "nv-zeichen", regelZeichen(st.regel.status)));
-      r.appendChild(document.createTextNode(" Если проект ≥ 50 — " + st.regel.text));
+      r.appendChild(document.createTextNode(" Пороги по частям, если проект ≥ 50: " + st.regel.text + ". Это не прогноз сдачи."));
       k.appendChild(r);
       const unten = el("div", "nv-unten");
       const zu = st.teile.find(t => t.id === st.zuerst);
@@ -312,15 +312,15 @@
       if (!paketDa && A()) c1.appendChild(el("p", "nv-muted", "Загружаю пакет бланков… Если его нет на устройстве: «Meine Prüfungsbögen» → «Paket laden»."));
 
       /* 2. Правило */
-      const c2 = karte(w, "Сдан ли Teil 2: правило 3 из 4");
-      c2.appendChild(el("p", null, "FiAusbV § 16: Teil 2 сдан, если не меньше 3 из 4 частей (проект, GA1, GA2, WiSo) ≥ 50 и ни одна не ниже 30. Проект здесь не вводится."));
+      const c2 = karte(w, "Пороги по частям: одна из проверок");
+      c2.appendChild(el("p", null, "§ 16 FIAusbV требует минимум 50 в трёх из четырёх областей Teil 2 и ни одной ниже 30. Здесь проект не оценивается."));
       c2.appendChild(el("p", null, st.regel.bedingung));
-      const r = el("p", "nv-regel " + st.regel.status);
+      const r = el("p", "nv-regel " + (st.regel.status === "ja" ? "offen" : st.regel.status));
       r.appendChild(el("span", "nv-zeichen", regelZeichen(st.regel.status)));
       r.appendChild(document.createTextNode(" " + st.regel.text.charAt(0).toUpperCase() + st.regel.text.slice(1) + "."));
       c2.appendChild(r);
       c2.appendChild(el("p", "nv-muted", "Mündliche Ergänzungsprüfung: одну письменную часть ниже 50 можно поднять устно — 15 минут, письменный и устный результат считаются 2 : 1."));
-      c2.appendChild(el("p", "nv-muted", "Это не прогноз итоговой оценки: AP1 и проект не учитываются."));
+      c2.appendChild(el("p", "nv-muted", st.regel.grenze));
 
       /* 3. Тренировать первым */
       const zu = st.teile.find(t => t.id === st.zuerst);

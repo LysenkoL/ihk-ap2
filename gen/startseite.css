@@ -314,6 +314,25 @@ mark.fd-mark{background:color-mix(in srgb,var(--warn) 28%,transparent); color:in
   #scStart table.prio td:last-child{justify-self:end}
 }
 
+/* Mobil gibt es einen Einstieg; die bisherigen Werkzeuge bleiben erreichbar. */
+#scStart .st-mobil, #scStart .st-hlabel-mobile { display:none }
+@media screen and (max-width:700px) {
+  #scStart.st-mobile-ready:not(.st-details-open) > :not(#stSuche):not(#stKopf),
+  #scStart.st-mobile-ready:not(.st-details-open) #htKarte,
+  #scStart.st-mobile-ready:not(.st-details-open) #nvKarte,
+  #scStart.st-mobile-ready:not(.st-details-open) .st-hzusatz,
+  #scStart.st-mobile-ready:not(.st-details-open) .st-kacheln { display:none }
+  #scStart .st-mobil { display:grid; gap:9px; margin-top:17px }
+  #scStart .st-hkopf .st-hlabel:first-child { display:none }
+  #scStart .st-hkopf .st-hlabel-mobile { display:inline; order:-1 }
+  #scStart .st-mobil-title { margin:0; font-size:14px; line-height:1.35 }
+  #scStart .st-mobil-teile { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+  #scStart .st-mobil .btn { min-height:44px; padding:7px; border-radius:8px;
+    font-family:var(--body); text-transform:none; letter-spacing:0; font-size:14px }
+  #scStart .st-mobil-mehr { margin-top:3px; background:var(--field) }
+}
+@media print { #scStart .st-mobil, #scStart .st-hlabel-mobile { display:none !important } }
+
 /* ============================================================ Telefon ==== */
 @media (max-width:700px){
   #scStart{padding:12px 12px 90px}
