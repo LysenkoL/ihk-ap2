@@ -552,3 +552,98 @@ body:has(#scAzubi:not([hidden])) .st-global-find { display:none }
     border-radius:14px;
   }
 }
+
+/* Workshop: compact study row, then the actual tools rather than a hero. */
+@media screen {
+  #scStart.st-studio { max-width:1200px; position:relative }
+  #scStart.st-studio .st-workshop { display:none }
+  #scStart.st-studio[data-st-view=heute] .st-workshop {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px;
+  }
+  #scStart.st-studio[data-st-view=heute] .st-desk { display:block }
+  #scStart.st-studio .st-top-line { margin-bottom:8px }
+  #scStart.st-studio .st-desk .st-heute {
+    display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center;
+    padding:8px 11px; border-radius:11px;
+  }
+  #scStart.st-studio .st-desk .st-hkopf { gap:8px; margin:0; flex:0 0 auto }
+  #scStart.st-studio .st-desk .st-htxt { min-width:0; flex:1 1 235px }
+  #scStart.st-studio .st-desk .st-htitel { font-size:16px; margin:0; letter-spacing:0 }
+  #scStart.st-studio .st-desk .st-haktion { margin:0; flex:0 1 auto }
+  #scStart.st-studio .st-desk .st-hknopf { min-height:44px; font-size:13px; padding:6px 12px }
+  #scStart.st-studio .st-desk .st-hmin { margin-left:0 }
+  #scStart.st-studio .st-last-done { flex:1 0 100%; color:var(--studio-accent); font:600 12px/1.35 var(--body) }
+  .st-work-group {
+    --work-tint:var(--studio-tint); padding:12px; border:1px solid var(--studio-line);
+    border-radius:14px; background:var(--card); min-width:0;
+  }
+  .st-work-group[data-group=wissen] { --work-tint:var(--gr-nachschlagen-soft) }
+  .st-work-group[data-group=pruefung] { --work-tint:var(--gr-pruefen-soft) }
+  .st-work-group[data-group=extra] { --work-tint:var(--gr-auswerten-soft) }
+  .st-work-head { display:flex; justify-content:space-between; align-items:center; gap:6px; margin:0 0 8px }
+  .st-work-head h2 { margin:0; font:725 17px/1.2 var(--body); letter-spacing:-.01em }
+  .st-work-head p { margin:3px 0 0; font-size:12px; color:var(--muted) }
+  .st-work-more {
+    min-height:44px; padding:4px 7px; color:var(--studio-accent,var(--pruefer));
+    border:0; border-radius:8px; background:transparent; font:700 12px/1.2 var(--body);
+    white-space:nowrap; cursor:pointer;
+  }
+  .st-work-more:hover { background:var(--studio-paper,var(--field)) }
+  .st-work-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  .st-work-tile {
+    display:flex; align-items:center; gap:9px; min-width:0; min-height:59px; padding:8px;
+    background:var(--paper); border:1px solid var(--rule-soft); border-radius:9px;
+    text-align:left; color:var(--ink); cursor:pointer; font:inherit;
+  }
+  .st-work-tile:hover { border-color:var(--pruefer); background:var(--work-tint,var(--field)) }
+  .st-work-icon { display:grid; place-items:center; width:30px; height:30px; flex:none;
+    border-radius:8px; color:var(--pruefer); background:var(--work-tint,var(--field)) }
+  .st-work-txt { min-width:0; overflow-wrap:anywhere }
+  .st-work-tile strong { display:block; font-size:14px; line-height:1.15 }
+  .st-work-tile small { display:block; font-size:11.5px; line-height:1.27; color:var(--muted); margin-top:3px }
+  .st-work-dialog {
+    width:min(92vw,540px); max-height:82dvh; padding:16px; color:var(--ink); background:var(--card);
+    border:1px solid var(--rule); border-radius:15px; box-shadow:0 15px 40px #0005;
+  }
+  .st-work-dialog::backdrop { background:#0a1e2b83 }
+  .st-dialog-head { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px }
+  .st-dialog-head h2 { margin:0; font-size:20px; line-height:1.2 }
+  .st-dialog-head .btn { min-height:44px; border-radius:9px; text-transform:none; letter-spacing:0 }
+  .st-dialog-list { display:grid; gap:6px }
+  .st-dialog-list .st-work-tile { flex-direction:column; align-items:flex-start; gap:2px }
+}
+@media screen and (min-width:1000px) {
+  #scStart.st-studio { padding-left:18px; padding-right:18px }
+  #scStart.st-studio .st-nav { position:static; width:auto; flex-direction:row; box-shadow:none }
+  #scStart.st-studio .st-tab { justify-content:center }
+}
+@media screen and (max-width:700px) {
+  #scStart.st-studio[data-st-view=heute] .st-workshop { grid-template-columns:minmax(0,1fr); gap:9px; margin-top:10px }
+  #scStart.st-studio[data-st-view=heute] .st-desk { order:-4 }
+  #scStart.st-studio .st-desk .st-hkopf { flex:1 0 100%; justify-content:space-between }
+  #scStart.st-studio .st-desk .st-htxt { flex:1 1 100% }
+  #scStart.st-studio .st-desk .st-htitel { font-size:15px }
+  .st-work-group { padding:9px }
+  .st-work-head { margin-bottom:5px }
+  .st-work-head h2 { font-size:15px }
+  .st-work-head p { display:none }
+  .st-work-head .st-work-more { min-height:40px }
+  .st-work-tile { min-height:55px; padding:6px; gap:5px }
+  .st-work-tile strong { font-size:13px }
+  .st-work-tile small { font-size:10px }
+  .st-work-icon { width:23px; height:25px }
+  .st-work-icon svg { width:15px; height:15px }
+}
+@media screen and (max-width:700px) {
+  #scStart.st-studio .st-desk .st-heute {
+    display:grid; grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"label action" "topic action" "progress progress" "last last";
+    gap:2px 6px; align-items:center;
+  }
+  #scStart.st-studio .st-desk .st-hkopf { grid-area:label; justify-content:flex-start; flex-wrap:wrap; gap:4px }
+  #scStart.st-studio .st-desk .st-htxt { grid-area:topic }
+  #scStart.st-studio .st-desk .st-haktion { grid-area:action }
+  #scStart.st-studio .st-desk .st-hknopf { font-size:12px; line-height:1.13; max-width:110px }
+  #scStart.st-studio .st-desk .st-work-more { grid-area:progress; justify-self:start; min-height:32px; padding:3px 4px }
+  #scStart.st-studio .st-desk .st-last-done { grid-area:last }
+}

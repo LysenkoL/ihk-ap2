@@ -216,3 +216,10 @@ console.log("heute: ok");
   assert.strictEqual(H.aktivitaet(viele, jetzt).spalten[11][2].stufe, 3);
   console.log("heute: aktivitaet ok");
 }
+{
+  const t=new Date("2026-12-13T10:00:00+01:00");
+  const old=H.tagesZiel(null,{titel:"Первый",ziel:{source:"lernweg",task:"lesen"}},{faellig:4},t);
+  const neu=H.tagesZiel(old,{titel:"Второй",ziel:{source:"lernweg",task:"variablen"}},{faellig:0},t,id=>id==="lesen");
+  assert.equal(neu.lern.ziel.task,"variablen","пройденный урок не закреплён до конца дня");
+  assert.equal(neu.wieder,old.wieder,"переход к новому уроку не сбрасывает очередь повторения");
+}

@@ -31,7 +31,7 @@ assert.strictEqual(H.aufgabeFertig(target,[{source:"code",task:"sum",t,correct:1
 assert.strictEqual(H.aufgabeFertig(target,[{source:"code",task:"sum",t:t-864e5,correct:1,max:1}],t),false);
 const W=require("../gen/lernweg.js");
 const units=[{id:"first",topic:"a"},{id:"second",topic:"b"}];
-assert.strictEqual(W.next(units,{done:{first:1}},[{topic:"a",weak:1}]).id,"first","observed weakness takes priority over linear next lesson");
+assert.strictEqual(W.next(units,{done:{first:1}},[{topic:"a",weak:1}]).id,"second","already completed weakness does not replace next lesson");
 const sandbox={console,localStorage:global.localStorage,AP2_LERNWEG:units,GENLERNSTAND:{summary:()=>[]},GENWIEDER:{faellig:()=>[{id:"due",titel:"Concrete error"}],starten:xs=>calls.push(xs)}};
 sandbox.globalThis=sandbox;vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,"../gen/lernweg.js"),"utf8"),sandbox);
 assert.strictEqual(sandbox.GENLERNWEG.empfehlung().ziel.source,"wiederholung");

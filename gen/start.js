@@ -199,7 +199,7 @@ window.GENSTART = (function () {
 
   /* --------------------------------------------------------- Empfehlung - */
   function empfehlung(z) {
-    if (window.GENLERNWEG) return window.GENLERNWEG.empfehlung();
+    if (window.GENLERNWEG) return window.GENLERNWEG.empfehlung({ohneWieder:true});
     const tage = tageBis();
 
     /* -1. Endspurt: ein fester Plan für die letzten Tage. Solange er läuft,
@@ -715,6 +715,101 @@ window.GENSTART = (function () {
   const kurzDatum = d => WT[d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "." +
                          String(d.getMonth() + 1).padStart(2, "0") + ".";
 
+  /* The home is a browseable launcher; the full catalogue remains intact. */
+  function legacyKnopf(id) {
+    return () => { const b = $(id); if (b) b.click(); };
+  }
+  function dialogWerkzeuge(titel, eintraege, ausloeser) {
+    $("stWerkzeugDialog")?.remove();
+    const d = el("dialog", "st-work-dialog");
+    d.id = "stWerkzeugDialog"; d.lang = "ru";
+    d.setAttribute("aria-labelledby","stDialogTitel");
+    const header = el("div", "st-dialog-head");
+    const h = el("h2", null, titel); h.id="stDialogTitel";
+    const schliessen=el("button","btn","Закрыть");schliessen.type="button";schliessen.onclick=()=>d.close();
+    header.append(h,schliessen); d.appendChild(header);
+    const liste=el("div","st-dialog-list");
+    eintraege.forEach(([name, text, tun]) => {
+      const b=el("button","st-work-tile");
+      b.type="button"; b.append(el("strong",null,name),el("small",null,text));
+      b.onclick=()=>{d.close();tun();}; liste.appendChild(b);
+    });
+    d.appendChild(liste);
+    d.addEventListener("close",()=>{d.remove();if (ausloeser?.isConnected && !$("scStart")?.hidden) ausloeser.focus();});
+    document.body.appendChild(d); d.showModal();
+  }
+  function werkstatt(z) {
+    const B = window;
+    const direkt = (mod, fn = "oeffnen", ...args) => () => B[mod]?.[fn]?.(...args);
+    const rahmen = el("div","st-workshop"); rahmen.lang="ru";
+    const gruppen = [
+      {id:"praxis",name:"Тренажёры",info:"Решить задачу",view:"themen",tools:[
+        ["sql","SQL-Trainer","Запросы в SQLite","sql",direkt("GENSQL")],
+        ["diagramme","Диаграммы","UML · ER · Netzplan · Gantt","diagramm",b=>dialogWerkzeuge("Диаграммы",[
+          ["UML: диаграмма классов","Классы и связи",legacyKnopf("btnKlassen")],
+          ["UML: диаграмма действий","Поток действий и условия",legacyKnopf("btnAktivitaet")],
+          ["ER-модель","Сущности и кардинальности",legacyKnopf("btnErGen")],
+          ["Netzplan","Критический путь",legacyKnopf("btnNetzZufall")],
+          ["Gantt","Сроки и задачи",legacyKnopf("btnGantt")],
+          ["Модели из заданий","ER и UML с разбором",legacyKnopf("btnModelle")],
+          ["Своя таблица работ","Построить сетевой график",legacyKnopf("btnNetzEigen")]
+        ],b)],
+        ["code","Код и алгоритмы","Код · трассировка · сортировка","pseudo",b=>dialogWerkzeuge("Код и алгоритмы",[
+          ["Код с автопроверкой","Написать метод",direkt("GENCODE")],
+          ["Schreibtischtest","Таблица значений по шагам",direkt("GENTRACE")],
+          ["Сортировка и поиск","Разобрать алгоритм по шагам",direkt("GENALGO")],
+          ["Псевдокод","Сформулировать собственный алгоритм",()=>oeffneBlock("pseudo")],
+          ["Нормализация","Разложить таблицу до 3NF",direkt("GENNORMAL")]
+        ],b)],
+        ["wiso","WiSo","Квиз и расчёты","rechnen",b=>dialogWerkzeuge("WiSo: экономика и право",[
+          ["Темы WiSo","Объяснения и термины",direkt("GENLERNEN","oeffnen","wiso")],
+          ["WiSo-квиз","10 коротких вопросов",direkt("GENLERNEN","teilQuiz","wiso",10)],
+          ["WiSo-Rechner","Тренажёр расчётов",direkt("GENUEBGEN","oeffnen","wiso")],
+          ["Бланки WiSo","Выбрать вариант IHK",direkt("GENAZUBI","oeffnen",null,{bereich:"wiso"})]
+        ],b)]
+      ]},
+      {id:"wissen",name:"Справочники",info:"Найти объяснение",view:"mehr",tools:[
+        ["glossar","Глоссарий DE↔RU","Экзаменационные термины","glossar",direkt("GENGLOSSAR")],
+        ["katalog","Каталог AP2","Что входит в экзамен","katalog",direkt("GENKATALOG2")],
+        ["theory","Темы и конспекты","Объяснения и квизы","lernen",direkt("GENLERNEN")],
+        ["operators","Формулы и операторы","Как понять вопрос IHK","formel",b=>dialogWerkzeuge("Формулы и операторы",[
+          ["Формулы","Лист для просмотра и печати",formeln],
+          ["Операторы IHK","Nennen, erläutern, begründen",direkt("GENOPUEB")],
+          ["Конспект","Краткое повторение",direkt("GENSPICK","verzeichnis")],
+          ["Справочник","Подробные объяснения",direkt("GENKOMP","verzeichnis")]
+        ],b)]
+      ]},
+      {id:"pruefung",name:"Экзамен и ошибки",info:"Проверить себя",view:"exam",tools:[
+        ["bogen","Бланки IHK","Выбрать год и часть","pruefung",direkt("GENAZUBI","oeffnen",null,{bereich:"alle"})],
+        ["fehler","Ошибки",z.analyseOffen ? "К разбору: " + z.analyseOffen : "Разбор и повторение","journal",()=>wechsel("fehler",true)],
+        ["pruefungstag","Пробный экзамен","90 + 90 + 60 минут","sim",direkt("GENPRUEFTAG")],
+        ["niveau","Мой прогресс","Результаты по трём частям","radar",direkt("GENNIVEAU")]
+      ]},
+      {id:"extra",name:"Короткая практика",info:"Упражнения на выбор",view:"themen",tools:[
+        ["praxis","Практические задачи","Авторские упражнения","uebung",direkt("GENPRAXIS")],
+        ["satz","Kurzfragen","Короткие ответы по-немецки","satz",satzbau],
+        ["rechnung","Расчёты","Память · RAID · затраты","rechnen",direkt("GENUEBGEN","oeffnen","rechnen")],
+        ["blatt","Рабочие листы","Собрать и распечатать","blatt",assistent]
+      ]}
+    ];
+    gruppen.forEach(g=>{
+      const sec=el("section","st-work-group");sec.dataset.group=g.id;
+      const top=el("div","st-work-head");
+      const labels=el("div");labels.append(el("h2",null,g.name),el("p",null,g.info));
+      const mehr=el("button","st-work-more","Все →");mehr.type="button";
+      mehr.setAttribute("aria-label","Все: " + g.name); mehr.onclick=()=>wechsel(g.view,true);
+      top.append(labels,mehr); sec.appendChild(top);
+      const grid=el("div","st-work-grid");
+      g.tools.forEach(([id,name,info,bild,tun])=>{
+        const b=el("button","st-work-tile");b.type="button";b.dataset.tool=id;
+        const t=el("span","st-work-txt");t.append(el("strong",null,name),el("small",null,info));
+        b.append(ikon(bild,18,"st-work-icon"),t);b.onclick=()=>tun(b);grid.appendChild(b);
+      });
+      sec.appendChild(grid);rahmen.appendChild(sec);
+    });
+    return rahmen;
+  }
+
   function kopfAktualisieren() {
     const k = $("stKopf");
     if (!k) return;
@@ -728,7 +823,7 @@ window.GENSTART = (function () {
 
     /* Countdown */
     const logo = el("div","st-top-line");
-    logo.append(el("span","st-top-label","ЛИЧНАЯ ПОДГОТОВКА"),el("span","st-top-count",tage > 0 ? tage + " дн. до AP2 · " + kurzDatum(TERMIN) : "Письменная AP2 · " + kurzDatum(TERMIN)));
+    logo.append(el("span","st-top-label","МАСТЕРСКАЯ AP2"),el("span","st-top-count",tage > 0 ? tage + " дн. до AP2 · " + kurzDatum(TERMIN) : "Письменная AP2 · " + kurzDatum(TERMIN)));
     k.appendChild(logo);
     /* Empfehlung */
     const h = el("div", "st-heute" + (e.fertig ? " fertig" : ""));
@@ -742,19 +837,7 @@ window.GENSTART = (function () {
     if (e.fertig) titel.appendChild(ikon("check", 18, "st-hok"));
     titel.appendChild(document.createTextNode(e.titel));
     links.appendChild(titel);
-    if (e.warum) {
-      const w = el("div", "st-hwarum", e.warum);
-      links.appendChild(w);
-    }
     h.appendChild(links);
-    if (!weiter) {
-      const liste = el("ol", "st-mini-plan");
-      const schritte = e.ziel && e.ziel.source === "wiederholung" ?
-        ["Вспомни свой ответ", "Реши ещё раз"] : ["Разбери пример", "Запиши ответ", "Сверь по критериям"];
-      schritte.forEach(t => liste.appendChild(el("li", null, t)));
-      h.appendChild(liste);
-    }
-
     const akt = el("div", "st-haktion");
     if (e.knopf) {
       const b = el("button", "btn " + (e.zweitrangig ? "" : "primary ") + "st-hknopf");
@@ -785,20 +868,13 @@ window.GENSTART = (function () {
       akt.appendChild(b3);
     }
     h.appendChild(akt);
-    const desk = el("div", "st-desk");
-    desk.appendChild(h);
-    const aside = el("section", "st-desk-aside");
-    aside.setAttribute("aria-label", "После занятия");
-    const faellig = window.GENWIEDER && window.GENWIEDER.faellig ? window.GENWIEDER.faellig() : [];
-    aside.append(el("span","st-top-label","ПОВТОРЕНИЕ"), el("h2",null,faellig.length ? "Есть что повторить" : "Повторение ошибок"));
-    aside.appendChild(el("p", null, faellig.length ? (faellig[0].titel || "Первое задание из очереди") : "На сегодня нет заданий в очереди. Новые ошибки появятся здесь после занятий."));
-    const err = el("button","btn st-quiet",faellig.length ? "К повторению · " + faellig.length : "Открыть журнал ошибок");
-    err.type="button"; err.onclick=()=>wechsel("fehler", true); aside.appendChild(err);
-    desk.appendChild(aside); k.appendChild(desk);
-    const heuteTeile = el("section", "st-quick");
-    heuteTeile.appendChild(el("h2",null,"Части экзамена"));
-    heuteTeile.appendChild(teileKarten(true)); k.appendChild(heuteTeile);
-
+    const LW = window.GENLERNWEG;
+    const fort = LW?.fortschritt?.();
+    const planLink = el("button","st-work-more",fort ? "Пройдено " + fort.erledigt + "/" + fort.gesamt : "Учебный маршрут");
+    planLink.type="button"; planLink.onclick=()=>LW?.oeffnen(); h.appendChild(planLink);
+    if (fort?.letztes) h.appendChild(el("span","st-last-done","✓ Пройдено: " + fort.letztes));
+    const desk=el("div","st-desk");desk.appendChild(h);k.appendChild(desk);
+    k.appendChild(werkstatt(z));
     const beschreibungen = {
       themen: ["Темы и тренажёры","Двигайся по маршруту или открой упражнение по нужной теме. Поиск сверху понимает русский и немецкий."],
       exam: ["Письменный экзамен","Оригинальные бланки и авторские пробники разделены. Результаты помогают понять, что повторить."],
@@ -874,7 +950,7 @@ window.GENSTART = (function () {
     if (window.GENWIEDER) kachel("Повторить ошибки", "Задания, поступившие в очередь", () => window.GENWIEDER.starten(), "wieder");
     if (window.GENKOMP) kachel("Справочник", "Подробные объяснения тем", () => window.GENKOMP.verzeichnis(), "komp");
     if (window.GENSPICK) kachel("Краткий конспект", "Формулы и определения", () => window.GENSPICK.verzeichnis(), "spick");
-    if (window.GENGLOSSAR) kachel("Словарь DE ↔ RU", "Экзаменационные термины", () => oeffneBlock("glossar"), "glossar");
+    if (window.GENGLOSSAR) kachel("Словарь DE ↔ RU", "Экзаменационные термины", () => window.GENGLOSSAR.oeffnen(), "glossar");
     kachel("План занятий", "Минуты, ритм недели и задания на сегодня", () => { wechsel("mehr",false); const plan=$("htKarte"); if(plan) plan.scrollIntoView({block:"start"}); }, "plan");
     kachel("Резервная копия и перенос", "Stand senden / Stand holen", () => oeffneBlock("daten"), "daten");
     k.appendChild(g);

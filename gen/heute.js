@@ -221,9 +221,13 @@
     return !!ziel && (events || []).some(e => e && e.source === ziel.source && e.task === ziel.task &&
       e.max > 0 && e.correct === e.max && heuteDa([e.t],jetzt));
   }
-  function tagesZiel(alt, vorschlag, wieder, jetzt) {
+  function tagesZiel(alt, vorschlag, wieder, jetzt, erledigt) {
     const tag=tagKey(jetzt);
-    if (alt && alt.tag===tag) return alt;
+    if (alt && alt.tag===tag) {
+      const z=alt.lern?.ziel;
+      if (!z || z.source!=="lernweg" || !erledigt?.(z.task)) return alt;
+      return {...alt, lern:vorschlag?.ziel ? {titel:vorschlag.titel,ziel:vorschlag.ziel} : null};
+    }
     return {tag, lern:vorschlag && vorschlag.ziel ? {titel:vorschlag.titel,ziel:vorschlag.ziel}:null,
       wieder:Math.min(3,Math.max(0,(wieder||{}).faellig|0)+Math.max(0,(wieder||{}).geschafft|0))};
   }
@@ -330,7 +334,7 @@
         wieder = versuch(() => ({ faellig: R.GENWIEDER.faellig().length, geschafft: R.GENWIEDER.heuteKarten ? R.GENWIEDER.heuteKarten() : R.GENWIEDER.heuteGeschafft ? R.GENWIEDER.heuteGeschafft() : 0 }), null);
       }
       const vorschlag = R.GENLERNWEG && R.GENLERNWEG.empfehlung ? versuch(() => R.GENLERNWEG.empfehlung({ohneWieder:true}), null) : null;
-      const ui=lies(SK,{})||{}, ziel=tagesZiel(ui.plan,vorschlag,wieder,jetzt);
+      const ui=lies(SK,{})||{}, ziel=tagesZiel(ui.plan,vorschlag,wieder,jetzt,id=>R.GENLERNWEG?.erledigtStand?.(st,id));
       if(ui.plan!==ziel){ui.plan=ziel;try{root.localStorage.setItem(SK,JSON.stringify(ui));}catch(e){}}
       const lern=ziel.lern && R.GENLERNWEG ? Object.assign({},ziel.lern,{tun:()=>R.GENLERNWEG.zielOeffnen(ziel.lern.ziel)}) : vorschlag;
       if(wieder)wieder.ziel=ziel.wieder;

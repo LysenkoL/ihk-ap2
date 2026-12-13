@@ -4,11 +4,14 @@
   const clone=x=>JSON.parse(JSON.stringify(x));
   let readError="",saveError="";
   const units=()=>root.AP2_LERNWEG||[];
+  function erledigtStand(st,id) {
+    return Boolean(st?.done?.[id] || st?.checks?.[id]?.time ||
+      (st?.history || []).some(h=>h && h.unit===id && h.time));
+  }
   function next(list,state,observed) {
-    const done=(state||{}).done||{};
-    const weak=list.find(u=>(observed||[]).some(s=>s.topic===u.topic&&(s.weak||s.selfWeak))||((state&&state.checks&&state.checks[u.id])&&state.checks[u.id].correct<state.checks[u.id].max));
-    if(weak) return weak;
-    return list.find(u=>!done[u.id])||null;
+    const offen=list.filter(u=>!erledigtStand(state,u.id));
+    const schwach=offen.find(u=>(observed||[]).some(s=>s.topic===u.topic&&(s.weak||s.selfWeak)));
+    return schwach || offen[0] || null;
   }
   function sessionMinutes(profile) { const n=Number((profile||{}).minutes); return [10,20,40].includes(n)?n:20; }
   function load() {
@@ -100,14 +103,15 @@
     const entry={id:s.id,unit:id,time:sub.time,correct:sub.selected.length,max:sub.snapshot.rubric.length,
       answer:sub.answer,assisted:sub.assisted,selected:clone(sub.selected),snapshot:clone(sub.snapshot),recorded:false};
     persist({history:state.history.concat(entry),checks:Object.assign({},state.checks,{[id]:entry}),done:Object.assign({},state.done,{[id]:sub.time})});
+    try { root.GENSTART?.kopfAktualisieren?.(); } catch (_) {}
     return beobachtung(entry);
   }
   function erneut(id){const e=state.history.find(x=>x.id===id);if(!e)throw new Error("Попытка не найдена.");return beobachtung(e);}
   /* Отметить занятие разобранным без самопроверки (только прочитано). */
-  function markieren(id){unitVon(id);if(state.done[id])return state.done[id];const t=Date.now();persist({done:Object.assign({},state.done,{[id]:t})});return t;}
+  function markieren(id){unitVon(id);if(state.done[id])return state.done[id];const t=Date.now();persist({done:Object.assign({},state.done,{[id]:t})});try{root.GENSTART?.kopfAktualisieren?.();}catch(_){}return t;}
   const datum=t=>new Date(t).toLocaleDateString("ru");
   function statusText(id){
-    const d=state.done[id];if(!d)return "Ещё не разобрано";
+    const d=state.done[id] || state.checks[id]?.time || state.history.find(h=>h.unit===id)?.time;if(!d)return "Ещё не разобрано";
     const c=state.checks[id];
     return "✓ Разобрано "+datum(d)+(c&&c.max?" · самопроверка "+c.correct+" из "+c.max:" · отмечено без самопроверки");
   }
@@ -130,7 +134,7 @@
     }
     const u=next(units(),state,observed());
     if(!u) return {titel:"Повтори на новом примере",warum:"Вводный маршрут пройден. Выбери самостоятельную задачу или вернись к трудной теме.",minuten:sessionMinutes(state.profile),knopf:"Практика",tun:()=>root.GENPRAXIS?root.GENPRAXIS.oeffnen():oeffnen(),ziel:{source:"praxis"},zusatz:zumTraining};
-    return {titel:u.title,warum:u.why,minuten:sessionMinutes(state.profile),knopf:state.done[u.id]?"Повторить тему":"Продолжить занятие",tun:()=>oeffnen(u.id),ziel:{source:"lernweg",task:u.id},zusatz:zumTraining};
+    return {titel:u.title,warum:u.why,minuten:sessionMinutes(state.profile),knopf:"Начать тему",tun:()=>oeffnen(u.id),ziel:{source:"lernweg",task:u.id},zusatz:zumTraining};
   }
   function zielOeffnen(ziel) {
     if (!ziel) return;
@@ -373,7 +377,7 @@
     const wie=el("p","lw-muted","Полностью: прочитай пример → напиши свой ответ → «Сравнить с разбором» → отметь критерии → «Сохранить самопроверку». Только прочитала — нажми «Отметить разобранным».");intro.appendChild(wie);
     const introActions=el("div","lw-actions");intro.appendChild(introActions);
     function drawStatus(){
-      const d=!!state.done[u.id];st.textContent=statusText(u.id);st.classList.toggle("ok",d);wie.hidden=d;
+      const d=erledigtStand(state,u.id);st.textContent=statusText(u.id);st.classList.toggle("ok",d);wie.hidden=d;
       introActions.replaceChildren();
       if(!d)introActions.appendChild(button("✓ Отметить разобранным",()=>{try{markieren(u.id);drawStatus();}catch(e){st.textContent=e.message;}},true));
       else{const n=next(units(),state,observed());if(n&&n.id!==u.id)introActions.appendChild(button("Дальше: "+n.title,()=>oeffnen(n.id),true));}
@@ -463,14 +467,22 @@
     if(root.GENSTART)root.GENSTART.kopfAktualisieren();
   }
   function letzterEntwurf() {
-    const offene = units().map(u => ({u,s:state.sessions[u.id]})).filter(({s}) => s &&
-      !s.submission && String(s.answer || "").trim());
+    const offene = units().map(u => ({u,s:state.sessions[u.id]})).filter(({u,s}) => s &&
+      !erledigtStand(state,u.id) && !s.submission && String(s.answer || "").trim());
     if (!offene.length) return null;
     offene.sort((a,b) => (b.s.updatedAt || b.s.createdAt || 0) - (a.s.updatedAt || a.s.createdAt || 0));
     const {u,s} = offene[0];
     return { titel:u.title, zeit:s.updatedAt || s.createdAt || 0, tun:() => oeffnen(u.id) };
   }
-  const api={next,sessionMinutes,oeffnen,letzterEntwurf,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
+  function fortschritt() {
+    const liste=units();
+    const fertig=liste.filter(u=>erledigtStand(state,u.id));
+    const zeit = id => Number(state.done[id] || state.checks[id]?.time ||
+      Math.max(0,...state.history.filter(h=>h.unit===id).map(h=>Number(h.time)||0)));
+    fertig.sort((a,b)=>zeit(b.id)-zeit(a.id));
+    return {gesamt:liste.length,erledigt:fertig.length,letztes:fertig[0]?.title || ""};
+  }
+  const api={next,erledigtStand,fortschritt,sessionMinutes,oeffnen,letzterEntwurf,empfehlung:recommend,zielOeffnen,liste:units,stand:()=>clone(state),
     beginnen,entwurf,hilfe,abgeben,rubrik,abschliessen,erneut,markieren,statusText,pruefungsPlan,quelle,startThema,themaInfo,aufgabeStand,aufgabenZeigen,
     fehler:()=>readError||saveError};
   root.GENLERNWEG=api;

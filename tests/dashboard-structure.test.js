@@ -31,3 +31,8 @@ assert(/erledigt, abhaken/.test(endspurt), "Endspurt должен отдават
 assert(!/^[^#\n]*\bbody\s*\{/m.test(css) && !/^\s*\.btn\s*\{/m.test(css), "новый стиль не должен менять глобальные body/.btn");
 
 console.log("dashboard-structure: compact layout with groups, search and one Heute OK");
+/* The compact workshop is an additional entry point, not a feature removal. */
+assert(/k\.appendChild\(werkstatt\(z\)\)/.test(start), "группы сразу на главной");
+for (const name of ["Тренажёры","Справочники","SQL-Trainer","Диаграммы","Глоссарий DE↔RU","Бланки IHK","Короткая практика"])
+  assert(start.includes(name),"видимый вход: "+name);
+assert(/st-workshop[\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css),"компактная сетка");
