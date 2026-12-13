@@ -100,6 +100,7 @@
   /* Dieselben Arten, wenn Gemini antwortet */
   const FEHLER_G = {
     key: "Ключ Gemini не принят. Проверь его в «Настройках API».",
+    aqkey: "Google не принял ключ нового вида (AQ.…). Скопируй его в Google AI Studio кнопкой копирования целиком и вставь снова. Если не поможет — создай там новый ключ в новом проекте.",
     recht: "У ключа Gemini нет доступа (403). Проверь ограничения ключа в Google AI Studio.",
     geld: "Платёжная проблема в Google AI Studio.",
     modell: "Эта модель Gemini недоступна. Нажми «Проверить ключи» — список моделей обновится.",
@@ -152,6 +153,8 @@
     f = istObj(f) ? f : {};
     const st = String(f.status || ""), text = String(f.message || "");
     const gruende = (Array.isArray(f.details) ? f.details : []).map(d => (istObj(d) && d.reason) || "").join(" ");
+    /* Ключ нового вида AQ.… (AI Studio выдаёт его вместо AIza…): сервер отвечает 401 ACCESS_TOKEN_TYPE_UNSUPPORTED */
+    if (/ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(gruende)) return "aqkey";
     if (/API_KEY_INVALID|API_KEY_EXPIRED/.test(gruende) || /api key (not valid|expired)/i.test(text)) return "key";
     if (status === 401 || st === "UNAUTHENTICATED") return "key";
     if (status === 403 || st === "PERMISSION_DENIED") return "recht";
@@ -380,17 +383,20 @@
     }
     function pruefeGeminiKey(key) {
       if (/^sk-ant-/i.test(key)) return "Это ключ Claude — он вставляется в верхнее поле.";
-      if (!/^[A-Za-z0-9_-]{30,}$/.test(key)) return "Это не похоже на ключ Gemini: его копируют из Google AI Studio целиком, без пробелов (обычно начинается с AIza).";
+      /* старый вид AIza…, новый вид AQ.… (с точкой) */
+      if (!/^[A-Za-z0-9._~+\/=-]{30,}$/.test(key)) return "Это не похоже на ключ Gemini: его копируют из Google AI Studio целиком (начинается с AIza или AQ.).";
       return "";
     }
     /** neu: { key, modell, gkey, gmodell, merken } — leere Felder behalten den gespeicherten Wert */
     function speichere(neu) {
       neu = neu || {};
       const alt = einstellung();
-      const key = String(neu.key || "").trim() || alt.key;
-      const gkey = String(neu.gkey || "").trim() || alt.gkey;
+      /* все пробелы и переносы строк убрать: при копировании ключ иногда ломается на две строки */
+      const ohneLeer = v => String(v || "").replace(/\s+/g, "");
+      const key = ohneLeer(neu.key) || alt.key;
+      const gkey = ohneLeer(neu.gkey) || alt.gkey;
       if (!key && !gkey) return { ok: false, meldung: "Вставь ключ Claude API или ключ Gemini." };
-      const f = (String(neu.key || "").trim() && pruefeClaudeKey(key)) || (String(neu.gkey || "").trim() && pruefeGeminiKey(gkey)) || "";
+      const f = (ohneLeer(neu.key) && pruefeClaudeKey(key)) || (ohneLeer(neu.gkey) && pruefeGeminiKey(gkey)) || "";
       if (f) return { ok: false, meldung: f };
       const gNeu = gkey !== alt.gkey;
       return schreibe({ key, modell: modell(neu.modell || alt.modell).id, gkey,
@@ -645,7 +651,7 @@
       MODELLE.forEach(m => { const o = el("option", null, m.name + " · " + m.text); o.value = m.id; sel.appendChild(o); });
       sel.value = e.modell;
       l2.appendChild(sel);
-      const k2 = feld("Ключ Gemini — запасной (Google AI Studio)", e.gkey ? "сохранён: " + maskeG(e.gkey) : "AIza…");
+      const k2 = feld("Ключ Gemini — запасной (Google AI Studio)", e.gkey ? "сохранён: " + maskeG(e.gkey) : "AIza… или AQ.…");
       const l3 = el("label", "ki-l", "Модель Gemini");
       const gsel = el("select", "ki-sel");
       const auto = waehleGemini(e.gliste);
